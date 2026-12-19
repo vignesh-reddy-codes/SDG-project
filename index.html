@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ooru Nalam (ஊர் நலம்) | Closed-Loop Civic Governance & Local Livelihood Platform</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Canvas Confetti for UPI celebration -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans Tamil -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            civic: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            deepnavy: {
+              800: '#0f2942',
+              900: '#0a1d30',
+              950: '#061320',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Tamil', 'system-ui', 'sans-serif'],
+            tamil: ['Noto Sans Tamil', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lang-active {
+      background-color: #10b981 !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4) !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ================= TOP HEADER & SDG BANNER ================= -->
+  <header class="bg-deepnavy-900 text-white border-b border-slate-800 sticky top-0 z-50 shadow-md">
+    <!-- Top Micro Bar -->
+    <div class="bg-deepnavy-950 px-4 py-1.5 text-xs border-b border-slate-800/80 flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2 py-0.5 rounded font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+          <i data-lucide="globe" class="w-3 h-3 mr-1"></i> <span data-i18n="top_sdg_badge">UN SDG Goal 11: Sustainable Cities & Communities</span>
+        </span>
+        <span class="text-slate-500 hidden sm:inline">•</span>
+        <span class="text-slate-300 hidden sm:inline"><span data-i18n="top_pilot_label">Pilot Location:</span> <strong class="text-emerald-400" data-i18n="top_pilot_loc">Ward 12, Coimbatore Corporation, Tamil Nadu</strong></span>
+        <span class="text-slate-500 hidden md:inline">•</span>
+        <span class="text-slate-300 hidden md:inline"><span data-i18n="top_team_label">Team:</span> <strong class="text-slate-100">Civic Spark (KIT Coimbatore)</strong></span>
+      </div>
+
+      <!-- Quick Audio Controls & Language Selector Toggle -->
+      <div class="flex items-center space-x-3">
+        <button id="toggleVoiceBtn" onclick="toggleSpeechAudio()" title="Voice Audio Guidance" class="flex items-center space-x-1.5 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs transition">
+          <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+          <span id="voiceStatusText" data-i18n="voice_audio_on">Voice Audio: ON</span>
+        </button>
+
+        <!-- PROMINENT BILINGUAL TOGGLE -->
+        <div class="flex items-center bg-slate-800 rounded-lg p-0.5 text-xs font-semibold border border-slate-700 shadow-inner">
+          <button id="langEnBtn" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-md transition text-slate-300 hover:text-white flex items-center gap-1">
+            <span>🇬🇧</span> <span>English</span>
+          </button>
+          <button id="langTaBtn" onclick="setLanguage('ta')" class="px-2.5 py-1 rounded-md transition text-slate-300 hover:text-white flex items-center gap-1">
+            <span>🇮🇳</span> <span>தமிழ் (Tamil)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 border border-emerald-400/40">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-1.5">
+              <span data-i18n="brand_title">Ooru Nalam</span>
+              <span class="text-emerald-400 font-semibold text-sm" data-i18n="brand_sub">(ஊர் நலம்)</span>
+            </h1>
+            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" data-i18n="badge_closed_loop">
+              Closed-Loop Civic Tech
+            </span>
+          </div>
+          <p class="text-xs text-slate-300 hidden sm:block italic" data-i18n="brand_tagline">
+            "Predict the problem. Pay local hands to fix it. Prove it is fixed."
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Closed-Loop Metrics Counter Bar -->
+      <div class="hidden lg:flex items-center space-x-6 text-xs bg-slate-800/80 px-4 py-2 rounded-xl border border-slate-700">
+        <div class="text-center">
+          <div class="text-slate-400 text-[10px] uppercase font-semibold" data-i18n="stat_verified_rate">Verified Resolution Rate</div>
+          <div class="text-emerald-400 font-extrabold text-sm flex items-center justify-center gap-1">
+            <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+            <span>89.4%</span>
+            <span class="text-[10px] text-emerald-300/80 font-normal" data-i18n="stat_city_avg">(vs 41% city avg)</span>
+          </div>
+        </div>
+        <div class="w-px h-6 bg-slate-700"></div>
+        <div class="text-center">
+          <div class="text-slate-400 text-[10px] uppercase font-semibold" data-i18n="stat_repeat_reduction">Repeat Choke Drop</div>
+          <div class="text-amber-400 font-extrabold text-sm flex items-center justify-center gap-1">
+            <i data-lucide="trending-down" class="w-3.5 h-3.5"></i>
+            <span>74% ↓</span>
+          </div>
+        </div>
+        <div class="w-px h-6 bg-slate-700"></div>
+        <div class="text-center">
+          <div class="text-slate-400 text-[10px] uppercase font-semibold" data-i18n="stat_livelihoods">Micro-Livelihoods</div>
+          <div class="text-sky-400 font-extrabold text-sm flex items-center justify-center gap-1">
+            <i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i>
+            <span>₹1,84,500</span>
+            <span class="text-[10px] text-slate-300 font-normal" data-i18n="stat_tasks_count">(410 tasks)</span>
+          </div>
+        </div>
+        <div class="w-px h-6 bg-slate-700"></div>
+        <div class="text-center">
+          <div class="text-slate-400 text-[10px] uppercase font-semibold" data-i18n="stat_cd_diverted">C&D Waste Diverted</div>
+          <div class="text-teal-300 font-extrabold text-sm flex items-center justify-center gap-1">
+            <i data-lucide="recycle" class="w-3.5 h-3.5"></i>
+            <span data-i18n="stat_debris_val">142 Tonnes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Button: File New Voice Grievance -->
+      <button onclick="switchTab('citizen'); speakGuidance('voice_nav');" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center space-x-2 shadow-lg shadow-emerald-700/30 transition transform hover:-translate-y-0.5">
+        <i data-lucide="mic" class="w-4 h-4 text-emerald-200 animate-pulse"></i>
+        <span data-i18n="btn_report_issue">Report Issue (Voice / Photo)</span>
+      </button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-slate-900 border-t border-slate-800 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 flex space-x-1 sm:space-x-2 text-xs font-semibold py-1">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-tab px-3 py-2 rounded-lg text-emerald-400 bg-slate-800 flex items-center space-x-1.5 whitespace-nowrap">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span data-i18n="tab_overview">Overview & Map</span>
+        </button>
+        <button onclick="switchTab('citizen')" id="nav-citizen" class="nav-tab px-3 py-2 rounded-lg text-slate-400 hover:text-white flex items-center space-x-1.5 whitespace-nowrap">
+          <i data-lucide="mic-vocal" class="w-4 h-4"></i>
+          <span data-i18n="tab_citizen">Citizen Voice Portal</span>
+        </button>
+        <button onclick="switchTab('hotspots')" id="nav-hotspots" class="nav-tab px-3 py-2 rounded-lg text-slate-400 hover:text-white flex items-center space-x-1.5 whitespace-nowrap">
+          <i data-lucide="flame" class="w-4 h-4"></i>
+          <span data-i18n="tab_hotspots">100m Civic Memory AI</span>
+        </button>
+        <button onclick="switchTab('workconnect')" id="nav-workconnect" class="nav-tab px-3 py-2 rounded-lg text-slate-400 hover:text-white flex items-center space-x-1.5 whitespace-nowrap">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span data-i18n="tab_work">WorkConnect (₹450 Micro-Tasks)</span>
+        </button>
+        <button onclick="switchTab('verify')" id="nav-verify" class="nav-tab px-3 py-2 rounded-lg text-slate-400 hover:text-white flex items-center space-x-1.5 whitespace-nowrap">
+          <i data-lucide="badge-check" class="w-4 h-4"></i>
+          <span data-i18n="tab_verify">Trust Verification Loop</span>
+          <span id="badgePendingVerify" class="ml-1 px-1.5 py-0.2 bg-amber-500/30 text-amber-300 text-[10px] rounded-full font-bold">1</span>
+        </button>
+        <button onclick="switchTab('bazaar')" id="nav-bazaar" class="nav-tab px-3 py-2 rounded-lg text-slate-400 hover:text-white flex items-center space-x-1.5 whitespace-nowrap">
+          <i data-lucide="blocks" class="w-4 h-4"></i>
+          <span data-i18n="tab_bazaar">Demolition Bazaar (C&D Reuse)</span>
+        </button>
+        <button onclick="switchTab('mission')" id="nav-mission" class="nav-tab px-3 py-2 rounded-lg text-slate-400 hover:text-white flex items-center space-x-1.5 whitespace-nowrap">
+          <i data-lucide="presentation" class="w-4 h-4"></i>
+          <span data-i18n="tab_sdg">SDG 11 Pitch & Team Civic Spark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT CONTAINER ================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <!-- ================= TAB 1: OVERVIEW & WARD 12 MAP ================= -->
+    <section id="tabContent-dashboard" class="tab-pane space-y-6">
+
+      <!-- Hero Callout & Closed-Loop Engine Summary -->
+      <div class="bg-gradient-to-r from-deepnavy-900 via-deepnavy-800 to-slate-900 rounded-2xl p-6 text-white border border-slate-700 shadow-xl relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div class="space-y-2 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/30">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span data-i18n="hero_pilot_badge">Live Closed-Loop Pilot: Ward 12, Coimbatore Corporation</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight" data-i18n="hero_title">
+              Closed-Loop Civic Governance & Local Livelihood Platform
+            </h2>
+            <p class="text-slate-300 text-sm leading-relaxed" data-i18n="hero_desc">
+              Traditional municipal portals close complaints unilaterally without checking if the fix lasted. <strong>Ooru Nalam</strong> uses <strong>100m Civic Memory AI</strong> to predict chronic repeat drain failures, creates paid micro-tasks (₹450) for local informal workers, and <strong>enforces accountability by closing tickets only after citizen verification</strong>.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 sm:self-center">
+            <button onclick="switchTab('citizen'); speakGuidance('voice_nav');" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-lg transition">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+              <span data-i18n="hero_btn_report">Report Grievance</span>
+            </button>
+            <button onclick="simulateAddIncident()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+              <span data-i18n="hero_btn_simulate">Simulate Incident (Demo)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4-Step Closed Loop Visualizer Banner -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-700/80 text-xs">
+          <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60 flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">1</div>
+            <div>
+              <div class="font-bold text-white" data-i18n="step1_title">Detect</div>
+              <div class="text-slate-400 text-[11px]" data-i18n="step1_sub">Voice-first + GPS Geotag</div>
+            </div>
+          </div>
+          <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60 flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold shrink-0">2</div>
+            <div>
+              <div class="font-bold text-white" data-i18n="step2_title">Predict</div>
+              <div class="text-slate-400 text-[11px]" data-i18n="step2_sub">100m/60d Repeat Hotspots</div>
+            </div>
+          </div>
+          <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60 flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold shrink-0">3</div>
+            <div>
+              <div class="font-bold text-white" data-i18n="step3_title">Create Work</div>
+              <div class="text-slate-400 text-[11px]" data-i18n="step3_sub">₹450 Paid Local Micro-Task</div>
+            </div>
+          </div>
+          <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60 flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold shrink-0">4</div>
+            <div>
+              <div class="font-bold text-white" data-i18n="step4_title">Citizen Verify</div>
+              <div class="text-slate-400 text-[11px]" data-i18n="step4_sub">Instant UPI Direct Payout</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Map & Live Ward Activity Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left 2 Cols: Ward 12 Geospatial Interactive Map -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2 bg-slate-50">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i>
+                <span data-i18n="map_title">Ward 12 Geospatial Incident Map & 100m Hotspots</span>
+              </h3>
+              <p class="text-xs text-slate-500" data-i18n="map_sub">Continuous stormwater drain monitoring across Peelamedu, Masakalipalayam & Bharathi Colony</p>
+            </div>
+            <!-- Map Layers Filter -->
+            <div class="flex items-center space-x-2 text-xs">
+              <span class="inline-flex items-center gap-1 font-semibold text-rose-700 bg-rose-50 px-2 py-1 rounded-md border border-rose-200">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span> <span data-i18n="map_legend_hotspots">100m Hotspots (4x Repeats)</span>
+              </span>
+              <span class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> <span data-i18n="map_legend_verified">Citizen Verified</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- The Leaflet Map Canvas -->
+          <div id="wardMap" class="w-full h-[420px] bg-slate-100 relative z-0"></div>
+
+          <!-- Map Footnote / Quick Legend -->
+          <div class="p-3 bg-slate-50 border-t border-slate-100 text-xs text-slate-600 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center space-x-4">
+              <span class="flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-500"></i> <span data-i18n="map_legend_circle">Red Circle: 100m Zone with 4+ repeat chokes in 60d</span></span>
+              <span class="flex items-center gap-1"><i data-lucide="hammer" class="w-3.5 h-3.5 text-sky-500"></i> <span data-i18n="map_legend_marker">Blue Marker: Worker dispatched (₹450 task)</span></span>
+            </div>
+            <button onclick="centerWardMap()" class="text-emerald-700 hover:text-emerald-800 font-bold flex items-center gap-1">
+              <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i> <span data-i18n="btn_recenter">Recenter Ward 12</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 1 Col: Live Ticket & Verification Queue -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col h-[520px]">
+          <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                <i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-600"></i>
+                <span data-i18n="queue_title">Live Civic Grievances</span>
+              </h3>
+              <p class="text-xs text-slate-500" data-i18n="queue_sub">Real-time status and citizen verification queue</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700" id="totalIncidentsCount">4 Incidents</span>
+          </div>
+
+          <!-- Scrollable Incident List -->
+          <div class="flex-1 overflow-y-auto divide-y divide-slate-100 pr-1 space-y-1 mt-2" id="dashboardIncidentList">
+            <!-- Dynamically populated via JS -->
+          </div>
+
+          <!-- Quick Action to WorkConnect -->
+          <div class="pt-3 border-t border-slate-100">
+            <button onclick="switchTab('workconnect')" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-2 transition">
+              <i data-lucide="handshake" class="w-4 h-4 text-emerald-400"></i>
+              <span data-i18n="btn_assign_workers">Assign Local Workers (₹450 Micro-Task)</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Key Governance Metrics Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <div class="text-xs text-slate-500 font-semibold" data-i18n="metric_mttvr_label">Mean Time to Verified Resolution (MTTVR)</div>
+            <div class="text-2xl font-black text-slate-900 mt-1" data-i18n="metric_mttvr_val">4.2 Hours</div>
+            <div class="text-[11px] text-emerald-600 font-bold mt-1 flex items-center gap-1">
+              <i data-lucide="arrow-down" class="w-3 h-3"></i> <span data-i18n="metric_mttvr_sub">Down from 96 hours city average</span>
+            </div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="clock" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <div class="text-xs text-slate-500 font-semibold" data-i18n="metric_fake_closures_label">Fake Ticket Closures Eliminated</div>
+            <div class="text-2xl font-black text-slate-900 mt-1" data-i18n="metric_fake_closures_val">100% Audited</div>
+            <div class="text-[11px] text-emerald-600 font-bold mt-1 flex items-center gap-1">
+              <i data-lucide="shield-alert" class="w-3 h-3"></i> <span data-i18n="metric_fake_closures_sub">Zero unilateral closures</span>
+            </div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <div class="text-xs text-slate-500 font-semibold" data-i18n="metric_workers_label">Informal Workers Benefited</div>
+            <div class="text-2xl font-black text-slate-900 mt-1" data-i18n="metric_workers_val">32 Workers</div>
+            <div class="text-[11px] text-sky-600 font-bold mt-1 flex items-center gap-1">
+              <i data-lucide="zap" class="w-3 h-3"></i> <span data-i18n="metric_workers_sub">Direct UPI to bank account</span>
+            </div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <div class="text-xs text-slate-500 font-semibold" data-i18n="metric_savings_label">Municipal Cost Savings</div>
+            <div class="text-2xl font-black text-slate-900 mt-1" data-i18n="metric_savings_val">₹4,30,500</div>
+            <div class="text-[11px] text-amber-600 font-bold mt-1 flex items-center gap-1">
+              <i data-lucide="piggy-bank" class="w-3 h-3"></i> <span data-i18n="metric_savings_sub">Emergency JCB deployments avoided</span>
+            </div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="coins" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= TAB 2: CITIZEN VOICE PORTAL ================= -->
+    <section id="tabContent-citizen" class="tab-pane hidden space-y-6">
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 max-w-4xl mx-auto">
+        <div class="text-center max-w-xl mx-auto mb-6">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2 border border-emerald-200">
+            <i data-lucide="mic" class="w-3.5 h-3.5 animate-pulse text-emerald-600"></i>
+            <span data-i18n="citizen_badge">Voice-First Accessibility & Rapid Grievance Filing</span>
+          </div>
+          <h2 class="text-2xl font-black text-slate-900" data-i18n="citizen_heading">
+            Report Ward Issues Naturally by Voice or Photo
+          </h2>
+          <p class="text-slate-500 text-xs mt-1" data-i18n="citizen_sub">
+            Speak your issue naturally in English or Tamil. Web Speech AI transcribes and categorizes your report automatically.
+          </p>
+        </div>
+
+        <!-- Voice Recording Interactive Box -->
+        <div class="bg-gradient-to-b from-slate-900 to-deepnavy-950 rounded-2xl p-6 text-white text-center shadow-xl border border-slate-800 mb-6 relative overflow-hidden">
+          <div class="absolute inset-0 bg-emerald-500/5 pointer-events-none"></div>
+
+          <!-- Pulsing Mic Button -->
+          <div class="relative inline-block my-3">
+            <div id="micPulseWave" class="hidden absolute -inset-4 rounded-full bg-emerald-500/20 animate-ping"></div>
+            <button id="speechRecordBtn" onclick="toggleSpeechRecognition()" class="relative z-10 w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white flex items-center justify-center shadow-lg shadow-emerald-600/40 transition transform active:scale-95">
+              <i data-lucide="mic" id="micIcon" class="w-10 h-10"></i>
+            </button>
+          </div>
+
+          <div class="text-sm font-bold text-slate-200 mt-2" id="speechStatusText" data-i18n="mic_prompt">
+            Click Microphone to Speak (Speech Recognition Active)
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5" data-i18n="mic_example">e.g. "Stormwater drain is blocked with plastic waste and overflowing onto the street"</p>
+
+          <!-- Real-Time Voice Transcription Output -->
+          <div class="mt-4 max-w-lg mx-auto bg-slate-800/90 rounded-xl p-3 border border-slate-700 text-left">
+            <div class="text-[10px] uppercase font-bold text-emerald-400 flex items-center gap-1 mb-1">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              <span data-i18n="transcript_label">Live Speech-to-Text Transcript</span>
+            </div>
+            <div id="liveVoiceTranscript" class="text-sm font-medium text-slate-100 min-h-[44px] flex items-center italic">
+              "Stormwater drain is completely choked near the cross road, sewage water is overflowing onto the main road..."
+            </div>
+          </div>
+
+          <!-- Quick Speech Phrases (One-Click Audio Chips) -->
+          <div class="mt-4 flex flex-wrap justify-center gap-2">
+            <button onclick="setVoiceSample('chip_drain')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+              <i data-lucide="droplets" class="w-3 h-3 text-sky-400"></i> <span data-i18n="chip_drain">Drain Overflow</span>
+            </button>
+            <button onclick="setVoiceSample('chip_garbage')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-3 h-3 text-amber-400"></i> <span data-i18n="chip_garbage">Garbage Heap</span>
+            </button>
+            <button onclick="setVoiceSample('chip_debris')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+              <i data-lucide="blocks" class="w-3 h-3 text-rose-400"></i> <span data-i18n="chip_debris">Demolition Debris</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Details Grid: Photo Upload & Location Pin -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- Left: Photo Upload & AI Vision Simulation -->
+          <div class="space-y-3">
+            <label class="block text-xs font-bold text-slate-700 uppercase" data-i18n="form_photo_label">
+              On-Street Photo & AI Computer Vision Detection
+            </label>
+            <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-emerald-500 transition bg-slate-50 relative">
+              <img id="formPhotoPreview" src="https://images.unsplash.com/photo-1621451537084-482c73073a0f?auto=format&fit=crop&w=600&q=80" alt="Incident Photo" class="w-full h-44 object-cover rounded-lg shadow-sm mb-2"/>
+              <div class="absolute top-6 right-6 bg-slate-900/90 text-white text-[11px] font-bold px-2.5 py-1 rounded-md border border-slate-700 shadow-sm flex items-center gap-1" id="aiVisionBadge">
+                <i data-lucide="scan" class="w-3.5 h-3.5 text-emerald-400"></i> AI: Plastic Silt Choke (94%)
+              </div>
+              <div class="flex justify-center gap-2">
+                <button type="button" onclick="setPresetPhoto('drain')" class="px-2.5 py-1 text-[11px] rounded bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-100" data-i18n="btn_photo_drain">Clogged Drain</button>
+                <button type="button" onclick="setPresetPhoto('debris')" class="px-2.5 py-1 text-[11px] rounded bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-100" data-i18n="btn_photo_debris">Demolition Rubble</button>
+                <button type="button" onclick="setPresetPhoto('garbage')" class="px-2.5 py-1 text-[11px] rounded bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-100" data-i18n="btn_photo_garbage">Street Waste</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Location & Category -->
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1" data-i18n="form_category_label">
+                Category
+              </label>
+              <select id="formCategory" class="w-full text-xs font-semibold rounded-xl border-slate-200 shadow-sm p-2.5 bg-white border focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="drain" data-i18n="cat_drain">Stormwater / Choked Drain Overflow</option>
+                <option value="debris" data-i18n="cat_debris">Construction & Demolition (C&D) Waste Dump</option>
+                <option value="garbage" data-i18n="cat_garbage">Uncollected Solid Waste Heap</option>
+                <option value="waterlog" data-i18n="cat_waterlog">Monsoon Waterlogging & Culvert Block</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1" data-i18n="form_street_label">
+                Street / Area (Ward 12, Coimbatore)
+              </label>
+              <input type="text" id="formStreet" value="Masakalipalayam 3rd Cross, Peelamedu, Ward 12" class="w-full text-xs rounded-xl border-slate-200 shadow-sm p-2.5 bg-white border font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"/>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1" data-i18n="form_phone_label">
+                Resident Phone (For SMS / WhatsApp Verification)
+              </label>
+              <div class="flex">
+                <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-50 text-slate-500 text-xs font-bold">+91</span>
+                <input type="tel" id="formPhone" value="98421 55670" class="flex-1 text-xs rounded-r-xl border-slate-200 shadow-sm p-2.5 bg-white border font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"/>
+              </div>
+            </div>
+
+            <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
+              <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+              <span data-i18n="form_trust_note"><strong>Trust Verification Guarantee:</strong> When the worker cleans this site, you will receive an SMS. The ticket will remain OPEN until you verify that the problem is completely fixed on the street.</span>
+            </div>
+
+            <button type="button" onclick="submitCitizenGrievance()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3 rounded-xl text-sm shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span data-i18n="btn_submit_grievance">Submit Grievance to Ward Dispatch</span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= TAB 3: CIVIC MEMORY AI (100m / 60d HOTSPOTS) ================= -->
+    <section id="tabContent-hotspots" class="tab-pane hidden space-y-6">
+
+      <!-- Header & Concept Explainer -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold mb-2 border border-rose-200">
+              <i data-lucide="radar" class="w-3.5 h-3.5 text-rose-600 animate-spin"></i>
+              <span data-i18n="hotspots_badge">Civic Memory AI: 100-Meter / 60-Day Spatio-Temporal Clustering</span>
+            </div>
+            <h2 class="text-2xl font-black text-slate-900" data-i18n="hotspots_heading">
+              100m Hotspot Prediction: Preventing 4x Repeat Failure Cycles
+            </h2>
+            <p class="text-slate-500 text-xs mt-1 max-w-2xl" data-i18n="hotspots_sub">
+              Currently, municipal portals treat every recurring blocked drain as an isolated complaint. <strong>Ooru Nalam</strong> aggregates repeat reports within a 100-meter radius over 60 days, flagging chronic failure hotspots before monsoon flooding strikes.
+            </p>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl text-xs text-rose-900 font-semibold shrink-0">
+            <div class="flex items-center gap-1.5 text-rose-700 font-bold">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              <span data-i18n="hotspots_alert_count">Active Ward Hotspots: 3 Zones</span>
+            </div>
+            <div class="text-[11px] text-rose-600 mt-0.5" data-i18n="hotspots_alert_sub">Monsoon flood vulnerability alerts active</div>
+          </div>
+        </div>
+
+        <!-- Hotspot Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+
+          <!-- Hotspot 1: Masakalipalayam 3rd Cross -->
+          <div class="border-2 border-rose-300 bg-rose-50/40 rounded-2xl p-4 flex flex-col justify-between shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-rose-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-bl-lg uppercase" data-i18n="hotspot1_badge">
+              Critical Risk (Score: 92/100)
+            </div>
+            <div>
+              <div class="text-xs font-bold text-rose-800 flex items-center gap-1 mt-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-600"></i> <span data-i18n="hotspot1_loc">Masakalipalayam 3rd Cross</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-sm mt-1" data-i18n="hotspot1_title">Stormwater Drain 4x Repeat Silt Block</h4>
+              <p class="text-xs text-slate-600 mt-1" data-i18n="hotspot1_desc">Has overflowed <strong>4 times in 60 days</strong>. Staff marked tickets closed, but upstream plastic ingress choked the drain again within 48 hours.</p>
+
+              <!-- Timeline mini pill -->
+              <div class="mt-3 bg-white p-2.5 rounded-xl border border-rose-200 text-[11px] text-slate-700 space-y-1">
+                <div class="flex justify-between"><span>Sep 14: Ticket #1</span> <span class="text-rose-600 font-bold" data-i18n="status_premature">Closed (Premature)</span></div>
+                <div class="flex justify-between"><span>Sep 29: Ticket #2</span> <span class="text-rose-600 font-bold" data-i18n="status_premature">Closed (Premature)</span></div>
+                <div class="flex justify-between"><span>Oct 18: Ticket #3</span> <span class="text-rose-600 font-bold" data-i18n="status_premature">Closed (Premature)</span></div>
+                <div class="flex justify-between font-bold text-rose-700"><span>Nov 12: Ticket #4</span> <span data-i18n="status_chronic">Chronic Hotspot Flagged!</span></div>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-rose-200 flex justify-between items-center">
+              <span class="text-xs font-bold text-slate-800" data-i18n="hotspot1_rec">Recommendation: Surface Desilting</span>
+              <button onclick="dispatchWorkerForHotspot('Masakalipalayam 3rd Cross', 450)" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition flex items-center gap-1">
+                <i data-lucide="send" class="w-3 h-3"></i> <span data-i18n="btn_dispatch_task">Dispatch ₹450 Task</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hotspot 2: Hope College Service Road -->
+          <div class="border-2 border-amber-300 bg-amber-50/40 rounded-2xl p-4 flex flex-col justify-between shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-amber-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-bl-lg uppercase" data-i18n="hotspot2_badge">
+              Moderate Risk (Score: 78/100)
+            </div>
+            <div>
+              <div class="text-xs font-bold text-amber-800 flex items-center gap-1 mt-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-600"></i> <span data-i18n="hotspot2_loc">Hope College Service Road</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-sm mt-1" data-i18n="hotspot2_title">Illegal Demolition Debris Dumping</h4>
+              <p class="text-xs text-slate-600 mt-1" data-i18n="hotspot2_desc">Renovation contractors dumping bricks and concrete rubble along roadside stormwater margins at night.</p>
+
+              <div class="mt-3 bg-white p-2.5 rounded-xl border border-amber-200 text-[11px] text-slate-700 space-y-1">
+                <div class="flex justify-between"><span data-i18n="hotspot2_yield1">Estimated Rubble:</span> <span class="font-bold text-slate-900">~6.5 Tonnes</span></div>
+                <div class="flex justify-between"><span data-i18n="hotspot2_yield2">Reusable Bricks:</span> <span class="text-emerald-700 font-bold">1,800 Bricks</span></div>
+                <div class="flex justify-between"><span data-i18n="hotspot2_threat">Drain Choke Threat:</span> <span class="text-amber-700 font-bold" data-i18n="threat_imminent">Imminent</span></div>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-amber-200 flex justify-between items-center">
+              <span class="text-xs font-bold text-slate-800" data-i18n="hotspot2_rec">C&D Material Passport</span>
+              <button onclick="switchTab('bazaar')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition flex items-center gap-1">
+                <i data-lucide="blocks" class="w-3 h-3"></i> <span data-i18n="btn_list_bazaar">List in Bazaar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hotspot 3: Bharathi Colony Culvert -->
+          <div class="border-2 border-emerald-300 bg-emerald-50/40 rounded-2xl p-4 flex flex-col justify-between shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-bl-lg uppercase" data-i18n="hotspot3_badge">
+              Successfully Verified & Clean
+            </div>
+            <div>
+              <div class="text-xs font-bold text-emerald-800 flex items-center gap-1 mt-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i> <span data-i18n="hotspot3_loc">Bharathi Colony Culvert</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-sm mt-1" data-i18n="hotspot3_title">Culvert Silt Clearance Completed</h4>
+              <p class="text-xs text-slate-600 mt-1" data-i18n="hotspot3_desc">Cleared by local workers Kaveri and Lakshmi as a ₹900 joint task. Confirmed and audited by 4 neighborhood residents.</p>
+
+              <div class="mt-3 bg-white p-2.5 rounded-xl border border-emerald-200 text-[11px] text-slate-700 space-y-1">
+                <div class="flex justify-between"><span data-i18n="hotspot3_worker">Assigned Worker:</span> <span class="font-bold text-slate-900">Kaveri (5.0 ★)</span></div>
+                <div class="flex justify-between"><span data-i18n="hotspot3_signs">Citizen Sign-offs:</span> <span class="text-emerald-700 font-bold" data-i18n="hotspot3_signs_val">4 Residents ✓</span></div>
+                <div class="flex justify-between"><span data-i18n="hotspot3_flow">Water Flow Status:</span> <span class="text-emerald-700 font-bold" data-i18n="hotspot3_flow_val">100% Unobstructed</span></div>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-emerald-200 flex justify-between items-center">
+              <span class="text-xs font-bold text-emerald-800" data-i18n="hotspot3_rec">Resolution Audit</span>
+              <span class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 text-[11px] font-extrabold flex items-center gap-1">
+                <i data-lucide="check" class="w-3 h-3"></i> <span data-i18n="status_verified">Citizen Verified</span>
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= TAB 4: WORKCONNECT MICRO-TASK DISPATCH ================= -->
+    <section id="tabContent-workconnect" class="tab-pane hidden space-y-6">
+
+      <!-- Header -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-bold mb-2 border border-sky-200">
+              <i data-lucide="coins" class="w-3.5 h-3.5 text-sky-600"></i>
+              <span data-i18n="work_badge">SDG 8 & 11: WorkConnect Local Livelihood Matching Engine</span>
+            </div>
+            <h2 class="text-2xl font-black text-slate-900" data-i18n="work_heading">
+              Dignified Work & Instant UPI Payouts for Local Hands (₹450/Task)
+            </h2>
+            <p class="text-slate-500 text-xs mt-1 max-w-2xl" data-i18n="work_sub">
+              Instead of waiting days for municipal contractors, WorkConnect matches surface desilting and debris clearance micro-tasks to registered informal workers living within 100m to 500m of the hotspot.
+            </p>
+          </div>
+          <!-- Safety Disclaimer Banner -->
+          <div class="bg-emerald-50 border border-emerald-300 p-3 rounded-xl text-xs text-emerald-950 font-semibold max-w-sm">
+            <div class="flex items-center gap-1.5 text-emerald-800 font-bold">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+              <span data-i18n="safety_title">Safety & Legal Compliance:</span>
+            </div>
+            <div class="text-[11px] text-emerald-800 mt-0.5 leading-snug" data-i18n="safety_desc">
+              In strict accordance with the <strong>Prohibition of Manual Scavenging Act 2013</strong>, tasks cover <strong>surface-level stormwater desilting and debris clearing only</strong>. Confined-space sewer entry is strictly prohibited. Mandatory safety kits provided.
+            </div>
+          </div>
+        </div>
+
+        <!-- Available Local Workers (Ward 12) -->
+        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mt-6 mb-3 flex items-center gap-1.5">
+          <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
+          <span data-i18n="workers_grid_title">Vetted Ward 12 Workers within 100m - 500m Range</span>
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="workersListGrid">
+          <!-- Worker 1: Lakshmi -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition">
+            <div class="flex items-center space-x-3">
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80" alt="Lakshmi" class="w-12 h-12 rounded-xl object-cover border border-emerald-300 shadow-sm"/>
+              <div>
+                <h4 class="font-extrabold text-slate-900 text-sm">Lakshmi (லட்சுமி)</h4>
+                <div class="text-xs text-slate-500 font-medium" data-i18n="w1_skill">Surface Desilting Specialist</div>
+                <div class="flex items-center text-amber-500 text-xs font-bold mt-0.5">
+                  <i data-lucide="star" class="w-3 h-3 fill-amber-400 mr-1"></i> <span data-i18n="w1_tasks">4.9 (84 tasks completed)</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+              <div class="flex justify-between"><span data-i18n="label_distance">Distance:</span> <span class="font-bold text-slate-800" data-i18n="w1_dist">280 meters away</span></div>
+              <div class="flex justify-between"><span data-i18n="label_upi">UPI VPA:</span> <span class="font-mono text-slate-700">lakshmi@oksbi</span></div>
+              <div class="flex justify-between"><span data-i18n="label_kit">Safety Kit:</span> <span class="text-emerald-700 font-bold" data-i18n="w_verified_kit">Verified & Active ✓</span></div>
+            </div>
+            <button onclick="dispatchWorkerDirect('Lakshmi (லட்சுமி)', 'lakshmi@oksbi')" class="w-full mt-3 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="send" class="w-3.5 h-3.5 text-emerald-400"></i> <span data-i18n="btn_dispatch_micro">Dispatch ₹450 Micro-Task</span>
+            </button>
+          </div>
+
+          <!-- Worker 2: Kaveri -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition">
+            <div class="flex items-center space-x-3">
+              <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80" alt="Kaveri" class="w-12 h-12 rounded-xl object-cover border border-emerald-300 shadow-sm"/>
+              <div>
+                <h4 class="font-extrabold text-slate-900 text-sm">Kaveri (காவேரி)</h4>
+                <div class="text-xs text-slate-500 font-medium" data-i18n="w2_skill">Drain Grate & Plastic Clearing</div>
+                <div class="flex items-center text-amber-500 text-xs font-bold mt-0.5">
+                  <i data-lucide="star" class="w-3 h-3 fill-amber-400 mr-1"></i> <span data-i18n="w2_tasks">5.0 (110 tasks completed)</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+              <div class="flex justify-between"><span data-i18n="label_distance">Distance:</span> <span class="font-bold text-slate-800" data-i18n="w2_dist">410 meters away</span></div>
+              <div class="flex justify-between"><span data-i18n="label_upi">UPI VPA:</span> <span class="font-mono text-slate-700">kaveri.cbe@icici</span></div>
+              <div class="flex justify-between"><span data-i18n="label_kit">Safety Kit:</span> <span class="text-emerald-700 font-bold" data-i18n="w_verified_kit">Verified & Active ✓</span></div>
+            </div>
+            <button onclick="dispatchWorkerDirect('Kaveri (காவேரி)', 'kaveri.cbe@icici')" class="w-full mt-3 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="send" class="w-3.5 h-3.5 text-emerald-400"></i> <span data-i18n="btn_dispatch_micro">Dispatch ₹450 Micro-Task</span>
+            </button>
+          </div>
+
+          <!-- Worker 3: Murugan -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition">
+            <div class="flex items-center space-x-3">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Murugan" class="w-12 h-12 rounded-xl object-cover border border-emerald-300 shadow-sm"/>
+              <div>
+                <h4 class="font-extrabold text-slate-900 text-sm">Murugan (முருகன்)</h4>
+                <div class="text-xs text-slate-500 font-medium" data-i18n="w3_skill">Masonry & Rubble Shifting</div>
+                <div class="flex items-center text-amber-500 text-xs font-bold mt-0.5">
+                  <i data-lucide="star" class="w-3 h-3 fill-amber-400 mr-1"></i> <span data-i18n="w3_tasks">4.8 (62 tasks completed)</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+              <div class="flex justify-between"><span data-i18n="label_distance">Distance:</span> <span class="font-bold text-slate-800" data-i18n="w3_dist">340 meters away</span></div>
+              <div class="flex justify-between"><span data-i18n="label_upi">UPI VPA:</span> <span class="font-mono text-slate-700">murugan.mason@ybl</span></div>
+              <div class="flex justify-between"><span data-i18n="label_kit">Cart / Gear:</span> <span class="text-emerald-700 font-bold" data-i18n="w3_gear">Ready on site ✓</span></div>
+            </div>
+            <button onclick="dispatchWorkerDirect('Murugan (முருகன்)', 'murugan.mason@ybl')" class="w-full mt-3 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="send" class="w-3.5 h-3.5 text-emerald-400"></i> <span data-i18n="btn_dispatch_micro">Dispatch ₹450 Micro-Task</span>
+            </button>
+          </div>
+
+          <!-- Worker 4: Selvam -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition">
+            <div class="flex items-center space-x-3">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80" alt="Selvam" class="w-12 h-12 rounded-xl object-cover border border-emerald-300 shadow-sm"/>
+              <div>
+                <h4 class="font-extrabold text-slate-900 text-sm">Selvam (செல்வம்)</h4>
+                <div class="text-xs text-slate-500 font-medium" data-i18n="w4_skill">Culvert Clearance Expert</div>
+                <div class="flex items-center text-amber-500 text-xs font-bold mt-0.5">
+                  <i data-lucide="star" class="w-3 h-3 fill-amber-400 mr-1"></i> <span data-i18n="w4_tasks">4.7 (51 tasks completed)</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+              <div class="flex justify-between"><span data-i18n="label_distance">Distance:</span> <span class="font-bold text-slate-800" data-i18n="w4_dist">490 meters away</span></div>
+              <div class="flex justify-between"><span data-i18n="label_upi">UPI VPA:</span> <span class="font-mono text-slate-700">selvam91@paytm</span></div>
+              <div class="flex justify-between"><span data-i18n="label_kit">Safety Kit:</span> <span class="text-emerald-700 font-bold" data-i18n="w_verified_kit">Verified & Active ✓</span></div>
+            </div>
+            <button onclick="dispatchWorkerDirect('Selvam (செல்வம்)', 'selvam91@paytm')" class="w-full mt-3 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="send" class="w-3.5 h-3.5 text-emerald-400"></i> <span data-i18n="btn_dispatch_micro">Dispatch ₹450 Micro-Task</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Live Task Dispatch Log -->
+        <div class="mt-8">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="history" class="w-4 h-4 text-emerald-600"></i>
+              <span data-i18n="dispatch_table_title">Live Micro-Task Dispatch & Municipal Escrow Status</span>
+            </h3>
+            <span class="text-xs text-slate-500" data-i18n="dispatch_escrow_note">Funds locked in municipal escrow; released only post-citizen verification</span>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] border-b border-slate-200 font-bold">
+                <tr>
+                  <th class="p-3" data-i18n="th_ticket">Ticket ID</th>
+                  <th class="p-3" data-i18n="th_location">Location & Issue</th>
+                  <th class="p-3" data-i18n="th_worker">Assigned Worker</th>
+                  <th class="p-3" data-i18n="th_wage">Wage</th>
+                  <th class="p-3" data-i18n="th_status">Escrow Status</th>
+                  <th class="p-3" data-i18n="th_action">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-medium" id="taskDispatchTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= TAB 5: TRUST VERIFICATION LOOP ================= -->
+    <section id="tabContent-verify" class="tab-pane hidden space-y-6">
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-1 border border-emerald-200">
+              <i data-lucide="check-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span data-i18n="verify_badge">Trust-Based Dual Verification: "Marked Resolved" vs "Citizen Verified"</span>
+            </div>
+            <h2 class="text-2xl font-black text-slate-900" data-i18n="verify_heading">
+              On-Street Citizen Audit: Official Ticket Closure & Instant UPI Release
+            </h2>
+            <p class="text-slate-500 text-xs mt-1" data-i18n="verify_sub">
+              A municipal worker marking a task as "Done" is not enough. The ₹450 escrow is only credited to the worker's bank account once a resident living on that street confirms the fix with before/after photo verification.
+            </p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400" data-i18n="verify_awaiting_label">Awaiting Citizen Audit:</span>
+            <div class="text-xl font-black text-amber-600" id="pendingVerifyCountDisplay">1 Task Pending</div>
+          </div>
+        </div>
+
+        <!-- Before vs After Split Verification Card -->
+        <div class="mt-6 bg-slate-50 border border-slate-200 rounded-2xl p-6" id="verificationActiveCard">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+            <div>
+              <span class="font-mono text-xs font-bold text-slate-500" data-i18n="verify_ref">Ticket Reference: #TN-CBE-W12-0842</span>
+              <h3 class="text-base font-extrabold text-slate-900" data-i18n="verify_task_title">Masakalipalayam 3rd Cross Road - Stormwater Drain Clearance</h3>
+              <p class="text-xs text-slate-600" data-i18n="verify_people"><span data-i18n="label_assigned_worker">Assigned Worker:</span> <strong>Lakshmi</strong> | <span data-i18n="label_reporting_citizen">Reporting Resident:</span> <strong>Karthik Kumar (+91 98421 55670)</strong></p>
+            </div>
+            <div class="bg-amber-100 border border-amber-300 text-amber-800 px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5" data-i18n="verify_worker_marked">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i> Marked Resolved by Worker (Pending Citizen Sign-off)
+            </div>
+          </div>
+
+          <!-- The Split Before / After Images -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-4">
+            <!-- Before Card -->
+            <div class="bg-white p-3 rounded-xl border border-slate-200">
+              <div class="flex justify-between items-center text-xs font-bold text-slate-700 mb-2">
+                <span class="flex items-center gap-1 text-rose-600">
+                  <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span data-i18n="label_before_fix">Before Fix (Reported 09:15 AM)</span>
+                </span>
+                <span class="text-[10px] text-slate-400 font-mono">GPS: 11.0254°N, 76.9948°E</span>
+              </div>
+              <img src="https://images.unsplash.com/photo-1621451537084-482c73073a0f?auto=format&fit=crop&w=600&q=80" alt="Before Cleaning" class="w-full h-56 object-cover rounded-lg border border-slate-100"/>
+              <p class="text-xs text-slate-500 mt-2 italic" data-i18n="before_comment">"Drain choked with plastic waste, black water overflowing onto public road"</p>
+            </div>
+
+            <!-- After Card -->
+            <div class="bg-white p-3 rounded-xl border border-emerald-300 shadow-sm">
+              <div class="flex justify-between items-center text-xs font-bold text-slate-700 mb-2">
+                <span class="flex items-center gap-1 text-emerald-600">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> <span data-i18n="label_after_fix">After Fix (Submitted 11:40 AM)</span>
+                </span>
+                <span class="text-[10px] text-emerald-700 font-bold font-mono" data-i18n="label_photo_verified">Lakshmi Submitted Photo ✓</span>
+              </div>
+              <img src="https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=600&q=80" alt="After Cleaning" class="w-full h-56 object-cover rounded-lg border border-emerald-100"/>
+              <p class="text-xs text-emerald-700 font-medium mt-2" data-i18n="after_comment">"Plastic debris completely removed, grate cleaned, stormwater flowing freely"</p>
+            </div>
+          </div>
+
+          <!-- Citizen Verification Actions -->
+          <div class="mt-6 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl border">
+            <div class="text-xs text-slate-600">
+              <span class="font-bold text-slate-900" data-i18n="citizen_audit_question">Resident Field Audit:</span>
+              <span data-i18n="citizen_audit_desc">Are you present at the location? Has the drain blockage been genuinely cleared?</span>
+            </div>
+            <div class="flex items-center space-x-3 w-full sm:w-auto">
+              <!-- Reject / Reopen Button -->
+              <button onclick="rejectVerification('TN-CBE-W12-0842')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="x-circle" class="w-4 h-4"></i> <span data-i18n="btn_reopen_ticket">Still Choked (Reopen & Alert JE)</span>
+              </button>
+              <!-- Confirm / Pay Button -->
+              <button onclick="approveVerificationAndPay('TN-CBE-W12-0842', 'Lakshmi (லட்சுமி)', 450, 'lakshmi@oksbi')" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 transition transform hover:-translate-y-0.5">
+                <i data-lucide="check-check" class="w-4 h-4"></i> <span data-i18n="btn_confirm_verify">Citizen Verified: Release ₹450 UPI</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= TAB 6: DEMOLITION BAZAAR & MATERIAL PASSPORTS ================= -->
+    <section id="tabContent-bazaar" class="tab-pane hidden space-y-6">
+
+      <!-- Header -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold mb-2 border border-teal-200">
+              <i data-lucide="recycle" class="w-3.5 h-3.5 text-teal-600"></i>
+              <span data-i18n="bazaar_badge">SDG 11.6 & 12: Circular C&D Waste & Digital Material Passports</span>
+            </div>
+            <h2 class="text-2xl font-black text-slate-900" data-i18n="bazaar_heading">
+              Demolition Bazaar: Intercepting Debris Before It Chokes Drains
+            </h2>
+            <p class="text-slate-500 text-xs mt-1 max-w-2xl" data-i18n="bazaar_sub">
+              In India, 150–500 million tonnes of Construction & Demolition (C&D) waste are generated annually with &lt;2% formally recycled. Debris dumped into roadside drains is the #1 trigger for monsoon urban floods. Ooru Nalam converts demolition waste into reusable building resources.
+            </p>
+          </div>
+          <div class="bg-teal-50 border border-teal-200 p-3 rounded-xl text-xs text-teal-900 font-semibold shrink-0">
+            <div class="text-teal-700 font-bold" data-i18n="bazaar_stat_title">Ward 12 Circular Diversion:</div>
+            <div class="text-lg font-black text-teal-800" data-i18n="bazaar_stat_val">142.6 Tonnes Diverted</div>
+          </div>
+        </div>
+
+        <!-- Material Passport Estimator Tool -->
+        <div class="mt-8 bg-slate-50 rounded-2xl p-6 border border-slate-200">
+          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-1.5">
+            <i data-lucide="calculator" class="w-4 h-4 text-emerald-600"></i>
+            <span data-i18n="passport_estimator_title">Interactive Demolition Material Passport Estimator</span>
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Inputs -->
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1" data-i18n="input_struct_type">Structure Type</label>
+                <select id="demolitionType" onchange="calculateDemolitionPassport()" class="w-full text-xs font-semibold rounded-xl border-slate-200 p-2.5 bg-white border">
+                  <option value="residential" data-i18n="opt_residential">Single-Floor Brick House / Renovation</option>
+                  <option value="boundary" data-i18n="opt_boundary">Boundary Wall & Concrete Slab</option>
+                  <option value="commercial" data-i18n="opt_commercial">Commercial Storefront Remodel</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1" data-i18n="input_sqft">Demolition Area (Sq. Feet)</label>
+                <input type="number" id="demolitionSqft" value="850" oninput="calculateDemolitionPassport()" class="w-full text-xs font-semibold rounded-xl border-slate-200 p-2.5 bg-white border"/>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1" data-i18n="input_site_loc">Site Location (Ward 12 Street)</label>
+                <input type="text" id="demolitionLocation" value="Bharathi Colony, Peelamedu, Ward 12" class="w-full text-xs font-semibold rounded-xl border-slate-200 p-2.5 bg-white border"/>
+              </div>
+            </div>
+
+            <!-- Dynamic Material Output Yield -->
+            <div class="md:col-span-2 bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                  <span class="text-xs font-extrabold text-slate-900" data-i18n="passport_yield_title">Estimated Reusable Material Yield</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800" data-i18n="passport_cert_num">Passport #CBE-CD-419</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-center">
+                  <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                    <div class="text-slate-400 text-[10px] uppercase font-bold" data-i18n="mat_bricks">Reusable Clay Bricks</div>
+                    <div class="text-lg font-black text-slate-800 mt-1" id="yieldBricks">3,400 Bricks</div>
+                    <div class="text-[10px] text-emerald-600 font-semibold mt-0.5" id="yieldBricksVal">₹17,000 Saved</div>
+                  </div>
+
+                  <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                    <div class="text-slate-400 text-[10px] uppercase font-bold" data-i18n="mat_rubble">Concrete Rubble</div>
+                    <div class="text-lg font-black text-slate-800 mt-1" id="yieldRubble">11.8 Tonnes</div>
+                    <div class="text-[10px] text-sky-600 font-semibold mt-0.5" data-i18n="mat_rubble_sub">For Road Sub-Base</div>
+                  </div>
+
+                  <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                    <div class="text-slate-400 text-[10px] uppercase font-bold" data-i18n="mat_steel">Scrap Rebar / Steel</div>
+                    <div class="text-lg font-black text-slate-800 mt-1" id="yieldSteel">380 kg</div>
+                    <div class="text-[10px] text-amber-600 font-semibold mt-0.5" data-i18n="mat_steel_sub">Scrap Value ₹13,300</div>
+                  </div>
+
+                  <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                    <div class="text-slate-400 text-[10px] uppercase font-bold" data-i18n="mat_timber">Salvaged Timber</div>
+                    <div class="text-lg font-black text-slate-800 mt-1" id="yieldTimber">1.2 Tonnes</div>
+                    <div class="text-[10px] text-teal-600 font-semibold mt-0.5" data-i18n="mat_timber_sub">Reusable Beams</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-3">
+                <div class="text-xs text-slate-500">
+                  <i data-lucide="leaf" class="w-3.5 h-3.5 inline text-emerald-500"></i>
+                  <span data-i18n="label_emissions_offset">Emissions Offset:</span> <strong class="text-slate-800" id="yieldCarbon">2.4 Tonnes CO₂ eq</strong> | <span data-i18n="label_landfill_div">Landfill Diversion: 100%</span>
+                </div>
+                <button onclick="createDemolitionListing()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 transition shadow">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> <span data-i18n="btn_publish_bazaar">Publish to Demolition Bazaar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Available Demolition Bazaar Listings -->
+        <div class="mt-8">
+          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <i data-lucide="store" class="w-4 h-4 text-emerald-600"></i>
+            <span data-i18n="bazaar_listings_title">Live C&D Exchange for Ward 12 Masons & Builders</span>
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="demolitionListingsGrid">
+            <!-- Listing 1 -->
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-start">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800" data-i18n="status_avail_pickup">Available for Pickup</span>
+                  <span class="text-xs font-mono text-slate-400">#PASSPORT-082</span>
+                </div>
+                <h4 class="font-extrabold text-slate-900 text-sm mt-2" data-i18n="l1_title">2,500 Reusable Heritage Country Bricks</h4>
+                <p class="text-xs text-slate-500 mt-1" data-i18n="l1_loc">Location: Avinashi Road, Near G.D. Naidu Museum (1.2 km)</p>
+                <div class="mt-3 bg-slate-50 p-2.5 rounded-lg text-xs space-y-1">
+                  <div class="flex justify-between"><span data-i18n="label_condition">Condition:</span> <span class="font-bold text-emerald-700" data-i18n="l1_cond">Cleaned red clay bricks</span></div>
+                  <div class="flex justify-between"><span data-i18n="label_price">Price:</span> <span class="font-bold text-slate-900" data-i18n="l1_price">Free (Pickup required)</span></div>
+                </div>
+              </div>
+              <button onclick="claimMaterial('2,500 Reusable Bricks', 'Avinashi Road')" class="mt-4 w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-400"></i> <span data-i18n="btn_claim_pickup">Claim & Book Pickup</span>
+              </button>
+            </div>
+
+            <!-- Listing 2 -->
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-start">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800" data-i18n="status_for_sale">For Sale</span>
+                  <span class="text-xs font-mono text-slate-400">#PASSPORT-083</span>
+                </div>
+                <h4 class="font-extrabold text-slate-900 text-sm mt-2" data-i18n="l2_title">8 Tonnes Crushed Concrete Rubble & Aggregates</h4>
+                <p class="text-xs text-slate-500 mt-1" data-i18n="l2_loc">Location: Kalapatti Road, SITRA Junction (0.8 km)</p>
+                <div class="mt-3 bg-slate-50 p-2.5 rounded-lg text-xs space-y-1">
+                  <div class="flex justify-between"><span data-i18n="label_app">Application:</span> <span class="font-bold text-sky-700" data-i18n="l2_app">Pothole filling & road base</span></div>
+                  <div class="flex justify-between"><span data-i18n="label_price">Price:</span> <span class="font-bold text-slate-900" data-i18n="l2_price">₹800 / Tractor Load</span></div>
+                </div>
+              </div>
+              <button onclick="claimMaterial('8 Tonnes Concrete Rubble', 'Kalapatti Road')" class="mt-4 w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-400"></i> <span data-i18n="btn_claim_pickup">Claim & Book Pickup</span>
+              </button>
+            </div>
+
+            <!-- Listing 3 -->
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-start">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800" data-i18n="status_available">Available</span>
+                  <span class="text-xs font-mono text-slate-400">#PASSPORT-084</span>
+                </div>
+                <h4 class="font-extrabold text-slate-900 text-sm mt-2" data-i18n="l3_title">Teak & Neem Structural Roof Beams (450 kg)</h4>
+                <p class="text-xs text-slate-500 mt-1" data-i18n="l3_loc">Location: Masakalipalayam Main Road (350 meters)</p>
+                <div class="mt-3 bg-slate-50 p-2.5 rounded-lg text-xs space-y-1">
+                  <div class="flex justify-between"><span data-i18n="label_condition">Condition:</span> <span class="font-bold text-emerald-700" data-i18n="l3_cond">Seasoned hardwood, termite-free</span></div>
+                  <div class="flex justify-between"><span data-i18n="label_price">Price:</span> <span class="font-bold text-slate-900" data-i18n="l3_price">₹3,500 Total Lot</span></div>
+                </div>
+              </div>
+              <button onclick="claimMaterial('Salvaged Timber Beams', 'Masakalipalayam')" class="mt-4 w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-400"></i> <span data-i18n="btn_claim_pickup">Claim & Book Pickup</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= TAB 7: SDG 11 MISSION & TEAM DECK ================= -->
+    <section id="tabContent-mission" class="tab-pane hidden space-y-6">
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <!-- Team & Pitch Overview -->
+        <div class="text-center max-w-2xl mx-auto mb-8">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2 border border-emerald-200">
+            <i data-lucide="award" class="w-3.5 h-3.5 text-emerald-600"></i>
+            Kalaignarkarunanidhi Institute of Technology (KIT), Coimbatore
+          </div>
+          <h2 class="text-3xl font-black text-slate-900" data-i18n="team_heading">Team: Civic Spark</h2>
+          <p class="text-slate-600 text-sm mt-1" data-i18n="team_sub">Ooru Nalam (Community Wellbeing) | UN SDG 11 Prototype Presentation</p>
+        </div>
+
+        <!-- Team Members Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+            <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-base mx-auto mb-2">AK</div>
+            <div class="font-bold text-slate-900 text-xs">Aswiga K.M</div>
+            <div class="text-[11px] text-slate-500">KIT, Coimbatore</div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+            <div class="w-12 h-12 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-base mx-auto mb-2">BJ</div>
+            <div class="font-bold text-slate-900 text-xs">Brijesh J</div>
+            <div class="text-[11px] text-slate-500">KIT, Coimbatore</div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+            <div class="w-12 h-12 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-base mx-auto mb-2">SA</div>
+            <div class="font-bold text-slate-900 text-xs">Sai Anamika G</div>
+            <div class="text-[11px] text-slate-500">KIT, Coimbatore</div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-base mx-auto mb-2">VR</div>
+            <div class="font-bold text-slate-900 text-xs">Vignesh Reddy</div>
+            <div class="text-[11px] text-slate-500">KIT, Coimbatore</div>
+          </div>
+        </div>
+
+        <!-- UN SDG Mapping Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-slate-100">
+          <!-- Primary SDG 11 -->
+          <div class="bg-amber-500/10 border-2 border-amber-500/30 rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-black text-lg mb-3">11</div>
+            <h3 class="font-black text-slate-900 text-base" data-i18n="sdg11_title">SDG 11: Sustainable Cities & Communities</h3>
+            <div class="text-xs text-slate-700 mt-2 space-y-1.5">
+              <div data-i18n="sdg11_t116"><strong>Target 11.6:</strong> Reduce per capita adverse environmental impact of cities (solid waste & drainage management).</div>
+              <div data-i18n="sdg11_t111"><strong>Target 11.1 / 11.3:</strong> Inclusive, resilient urban basic services for low-income and vulnerable settlements.</div>
+              <div data-i18n="sdg11_ind"><strong>Indicator:</strong> 11.6.1 (Proportion of municipal and demolition waste managed; repeat failure reduction rate).</div>
+            </div>
+          </div>
+
+          <!-- Secondary SDG 8 -->
+          <div class="bg-rose-500/10 border-2 border-rose-500/30 rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center font-black text-lg mb-3">8</div>
+            <h3 class="font-black text-slate-900 text-base" data-i18n="sdg8_title">SDG 8: Decent Work & Economic Growth</h3>
+            <div class="text-xs text-slate-700 mt-2 space-y-1.5">
+              <div data-i18n="sdg8_p1"><strong>Dignified Livelihoods:</strong> Direct-to-bank ₹450 micro-task payments to informal sanitation workers and masons without middlemen leakage.</div>
+              <div data-i18n="sdg8_p2"><strong>Occupational Safety:</strong> Zero confined-space entry; strict compliance with the Manual Scavenging Prohibition Act.</div>
+            </div>
+          </div>
+
+          <!-- Secondary SDG 12 -->
+          <div class="bg-teal-500/10 border-2 border-teal-500/30 rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-black text-lg mb-3">12</div>
+            <h3 class="font-black text-slate-900 text-base" data-i18n="sdg12_title">SDG 12: Responsible Consumption & Reuse</h3>
+            <div class="text-xs text-slate-700 mt-2 space-y-1.5">
+              <div data-i18n="sdg12_p1"><strong>Circular Economy:</strong> 100% divert reusable bricks, concrete rubble, and steel from landfills and stormwater drains.</div>
+              <div data-i18n="sdg12_p2"><strong>Digital Material Passports:</strong> Transparent certification connecting demolition sites with low-cost civic infrastructure work.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Problem Statement & Solution Comparison Table -->
+        <div class="mt-8 overflow-x-auto">
+          <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-slate-100 text-slate-700 uppercase font-bold text-[10px]">
+              <tr>
+                <th class="p-3" data-i18n="comp_th1">Platform Parameter</th>
+                <th class="p-3" data-i18n="comp_th2">Existing Portals (e.g., Swachhata, Local Grievance)</th>
+                <th class="p-3 bg-emerald-50 text-emerald-900" data-i18n="comp_th3">Ooru Nalam Platform</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="p-3 font-bold text-slate-800" data-i18n="comp_r1_c1">Resolution Closure Audit</td>
+                <td class="p-3 text-rose-600" data-i18n="comp_r1_c2">Closed unilaterally by municipal staff without verification</td>
+                <td class="p-3 bg-emerald-50/50 font-bold text-emerald-800" data-i18n="comp_r1_c3">Enforces citizen confirmation on-street (Marked Resolved vs Citizen Verified)</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold text-slate-800" data-i18n="comp_r2_c1">Recurrence Tracking</td>
+                <td class="p-3 text-slate-500" data-i18n="comp_r2_c2">Every repeat failure is logged as an isolated new ticket</td>
+                <td class="p-3 bg-emerald-50/50 font-bold text-emerald-800" data-i18n="comp_r2_c3">100m / 60-day Civic Memory AI clusters chronic 4x failure zones</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold text-slate-800" data-i18n="comp_r3_c1">Accessibility & Inclusivity</td>
+                <td class="p-3 text-slate-500" data-i18n="comp_r3_c2">Form-heavy, text-only; excludes non-literate residents</td>
+                <td class="p-3 bg-emerald-50/50 font-bold text-emerald-800" data-i18n="comp_r3_c3">Voice-first reporting with Web Speech AI (Tamil & English)</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold text-slate-800" data-i18n="comp_r4_c1">C&D Demolition Debris</td>
+                <td class="p-3 text-slate-500" data-i18n="comp_r4_c2">Ignored; dumped into drains causing monsoon waterlogging</td>
+                <td class="p-3 bg-emerald-50/50 font-bold text-emerald-800" data-i18n="comp_r4_c3">Material Passports & Demolition Bazaar connecting local builders</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold text-slate-800" data-i18n="comp_r5_c1">Local Livelihoods</td>
+                <td class="p-3 text-slate-500" data-i18n="comp_r5_c2">Dependent on overstretched municipal sanitation staff</td>
+                <td class="p-3 bg-emerald-50/50 font-bold text-emerald-800" data-i18n="comp_r5_c3">Dispatches ₹450 micro-tasks to nearby informal workers with instant UPI</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL: SIMULATED UPI DIRECT PAYOUT ================= -->
+  <div id="upiModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-200 transform transition-all scale-95 duration-200" id="upiModalCard">
+      <!-- Animated NPCI / Green Check -->
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
+        <i data-lucide="check" class="w-10 h-10 stroke-[3] animate-bounce"></i>
+      </div>
+      <div class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 mb-2">
+        <i data-lucide="zap" class="w-3 h-3 text-emerald-600"></i> <span data-i18n="modal_upi_badge">NPCI Instant UPI Direct Transfer Successful</span>
+      </div>
+      <h3 class="text-2xl font-black text-slate-900" id="modalUpiAmount">₹450.00</h3>
+      <p class="text-xs text-slate-500 mt-0.5" data-i18n="modal_fund_source">Released from Ward 12 Emergency Maintenance Fund</p>
+
+      <div class="my-4 bg-slate-50 rounded-2xl p-4 text-left text-xs border border-slate-100 space-y-2">
+        <div class="flex justify-between">
+          <span class="text-slate-500" data-i18n="modal_worker_lbl">Beneficiary Worker:</span>
+          <strong class="text-slate-900 font-bold" id="modalUpiWorker">Lakshmi (லட்சுமி)</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500" data-i18n="modal_vpa_lbl">UPI VPA / Account:</span>
+          <span class="font-mono text-slate-700" id="modalUpiVpa">lakshmi@oksbi</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500" data-i18n="modal_urn_lbl">Transaction Ref (URN):</span>
+          <span class="font-mono text-slate-700" id="modalUpiRef">UPI/2026/TN98421098</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500" data-i18n="modal_citizen_lbl">Verified by Citizen:</span>
+          <span class="text-emerald-700 font-bold" data-i18n="modal_citizen_val">Karthik Kumar (Resident Sign-off ✓)</span>
+        </div>
+      </div>
+
+      <button onclick="closeUpiModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-2xl text-xs transition shadow-lg" data-i18n="btn_close_ledger">
+        Close & Update Audit Ledger
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-deepnavy-950 text-slate-400 text-xs border-t border-slate-800 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center space-x-2">
+        <div class="w-6 h-6 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-black text-xs">ON</div>
+        <span class="text-slate-200 font-bold" data-i18n="footer_title">Ooru Nalam (Community Wellbeing)</span>
+        <span data-i18n="footer_sdg">• UN SDG Goal 11 Prototype</span>
+      </div>
+      <div>
+        <span data-i18n="footer_built_by">Designed & Built by:</span> <strong>Team Civic Spark</strong> (Kalaignarkarunanidhi Institute of Technology, Coimbatore)
+      </div>
+      <div class="text-[11px] text-slate-500">
+        © 2026 Team Civic Spark • KIT Coimbatore
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= JAVASCRIPT: DYNAMIC BILINGUAL ENGINE & LOGIC ================= -->
+  <script>
+    // --- COMPREHENSIVE BILINGUAL TRANSLATION DICTIONARY ---
+    const translations = {
+      en: {
+        top_sdg_badge: "UN SDG Goal 11: Sustainable Cities & Communities",
+        top_pilot_label: "Pilot Location:",
+        top_pilot_loc: "Ward 12, Coimbatore Corporation, Tamil Nadu",
+        top_team_label: "Team:",
+        voice_audio_on: "Voice Audio: ON",
+        voice_audio_off: "Voice Audio: OFF",
+        brand_title: "Ooru Nalam",
+        brand_sub: "(ஊர் நலம்)",
+        badge_closed_loop: "Closed-Loop Civic Tech",
+        brand_tagline: '"Predict the problem. Pay local hands to fix it. Prove it is fixed."',
+        stat_verified_rate: "Verified Resolution Rate",
+        stat_city_avg: "(vs 41% city avg)",
+        stat_repeat_reduction: "Repeat Choke Drop",
+        stat_livelihoods: "Micro-Livelihoods",
+        stat_tasks_count: "(410 tasks)",
+        stat_cd_diverted: "C&D Waste Diverted",
+        stat_debris_val: "142 Tonnes",
+        btn_report_issue: "Report Issue (Voice / Photo)",
+        tab_overview: "Overview & Map",
+        tab_citizen: "Citizen Voice Portal",
+        tab_hotspots: "100m Civic Memory AI",
+        tab_work: "WorkConnect (₹450 Micro-Tasks)",
+        tab_verify: "Trust Verification Loop",
+        tab_bazaar: "Demolition Bazaar (C&D Reuse)",
+        tab_sdg: "SDG 11 Pitch & Team Civic Spark",
+        hero_pilot_badge: "Live Closed-Loop Pilot: Ward 12, Coimbatore Corporation",
+        hero_title: "Closed-Loop Civic Governance & Local Livelihood Platform",
+        hero_desc: 'Traditional municipal portals close complaints unilaterally without checking if the fix lasted. <strong>Ooru Nalam</strong> uses <strong>100m Civic Memory AI</strong> to predict chronic repeat drain failures, creates paid micro-tasks (₹450) for local informal workers, and <strong>enforces accountability by closing tickets only after citizen verification</strong>.',
+        hero_btn_report: "Report Grievance",
+        hero_btn_simulate: "Simulate Incident (Demo)",
+        step1_title: "Detect",
+        step1_sub: "Voice-first + GPS Geotag",
+        step2_title: "Predict",
+        step2_sub: "100m/60d Repeat Hotspots",
+        step3_title: "Create Work",
+        step3_sub: "₹450 Paid Local Micro-Task",
+        step4_title: "Citizen Verify",
+        step4_sub: "Instant UPI Direct Payout",
+        map_title: "Ward 12 Geospatial Incident Map & 100m Hotspots",
+        map_sub: "Continuous stormwater drain monitoring across Peelamedu, Masakalipalayam & Bharathi Colony",
+        map_legend_hotspots: "100m Hotspots (4x Repeats)",
+        map_legend_verified: "Citizen Verified",
+        map_legend_circle: "Red Circle: 100m Zone with 4+ repeat chokes in 60d",
+        map_legend_marker: "Blue Marker: Worker dispatched (₹450 task)",
+        btn_recenter: "Recenter Ward 12",
+        queue_title: "Live Civic Grievances",
+        queue_sub: "Real-time status and citizen verification queue",
+        btn_assign_workers: "Assign Local Workers (₹450 Micro-Task)",
+        metric_mttvr_label: "Mean Time to Verified Resolution (MTTVR)",
+        metric_mttvr_val: "4.2 Hours",
+        metric_mttvr_sub: "Down from 96 hours city average",
+        metric_fake_closures_label: "Fake Ticket Closures Eliminated",
+        metric_fake_closures_val: "100% Audited",
+        metric_fake_closures_sub: "Zero unilateral closures",
+        metric_workers_label: "Informal Workers Benefited",
+        metric_workers_val: "32 Workers",
+        metric_workers_sub: "Direct UPI to bank account",
+        metric_savings_label: "Municipal Cost Savings",
+        metric_savings_val: "₹4,30,500",
+        metric_savings_sub: "Emergency JCB deployments avoided",
+        citizen_badge: "Voice-First Accessibility & Rapid Grievance Filing",
+        citizen_heading: "Report Ward Issues Naturally by Voice or Photo",
+        citizen_sub: "Speak your issue naturally in English or Tamil. Web Speech AI transcribes and categorizes your report automatically.",
+        mic_prompt: "Click Microphone to Speak (Speech Recognition Active)",
+        mic_listening: "Listening... Speak your grievance now in English or Tamil",
+        mic_example: 'e.g. "Stormwater drain is blocked with plastic waste and overflowing onto the street"',
+        transcript_label: "Live Speech-to-Text Transcript",
+        chip_drain: "Drain Overflow",
+        chip_garbage: "Garbage Heap",
+        chip_debris: "Demolition Debris",
+        form_photo_label: "On-Street Photo & AI Computer Vision Detection",
+        btn_photo_drain: "Clogged Drain",
+        btn_photo_debris: "Demolition Rubble",
+        btn_photo_garbage: "Street Waste",
+        form_category_label: "Category",
+        cat_drain: "Stormwater / Choked Drain Overflow",
+        cat_debris: "Construction & Demolition (C&D) Waste Dump",
+        cat_garbage: "Uncollected Solid Waste Heap",
+        cat_waterlog: "Monsoon Waterlogging & Culvert Block",
+        form_street_label: "Street / Area (Ward 12, Coimbatore)",
+        form_phone_label: "Resident Phone (For SMS / WhatsApp Verification)",
+        form_trust_note: "<strong>Trust Verification Guarantee:</strong> When the worker cleans this site, you will receive an SMS. The ticket will remain OPEN until you verify that the problem is completely fixed on the street.",
+        btn_submit_grievance: "Submit Grievance to Ward Dispatch",
+        hotspots_badge: "Civic Memory AI: 100-Meter / 60-Day Spatio-Temporal Clustering",
+        hotspots_heading: "100m Hotspot Prediction: Preventing 4x Repeat Failure Cycles",
+        hotspots_sub: "Currently, municipal portals treat every recurring blocked drain as an isolated complaint. Ooru Nalam aggregates repeat reports within a 100-meter radius over 60 days, flagging chronic failure hotspots before monsoon flooding strikes.",
+        hotspots_alert_count: "Active Ward Hotspots: 3 Zones",
+        hotspots_alert_sub: "Monsoon flood vulnerability alerts active",
+        hotspot1_badge: "Critical Risk (Score: 92/100)",
+        hotspot1_loc: "Masakalipalayam 3rd Cross",
+        hotspot1_title: "Stormwater Drain 4x Repeat Silt Block",
+        hotspot1_desc: "Has overflowed <strong>4 times in 60 days</strong>. Staff marked tickets closed, but upstream plastic ingress choked the drain again within 48 hours.",
+        status_premature: "Closed (Premature)",
+        status_chronic: "Chronic Hotspot Flagged!",
+        hotspot1_rec: "Recommendation: Surface Desilting",
+        btn_dispatch_task: "Dispatch ₹450 Task",
+        hotspot2_badge: "Moderate Risk (Score: 78/100)",
+        hotspot2_loc: "Hope College Service Road",
+        hotspot2_title: "Illegal Demolition Debris Dumping",
+        hotspot2_desc: "Renovation contractors dumping bricks and concrete rubble along roadside stormwater margins at night.",
+        hotspot2_yield1: "Estimated Rubble:",
+        hotspot2_yield2: "Reusable Bricks:",
+        hotspot2_threat: "Drain Choke Threat:",
+        threat_imminent: "Imminent",
+        hotspot2_rec: "C&D Material Passport",
+        btn_list_bazaar: "List in Bazaar",
+        hotspot3_badge: "Successfully Verified & Clean",
+        hotspot3_loc: "Bharathi Colony Culvert",
+        hotspot3_title: "Culvert Silt Clearance Completed",
+        hotspot3_desc: "Cleared by local workers Kaveri and Lakshmi as a ₹900 joint task. Confirmed and audited by 4 neighborhood residents.",
+        hotspot3_worker: "Assigned Worker:",
+        hotspot3_signs: "Citizen Sign-offs:",
+        hotspot3_signs_val: "4 Residents ✓",
+        hotspot3_flow: "Water Flow Status:",
+        hotspot3_flow_val: "100% Unobstructed",
+        hotspot3_rec: "Resolution Audit",
+        status_verified: "Citizen Verified",
+        work_badge: "SDG 8 & 11: WorkConnect Local Livelihood Matching Engine",
+        work_heading: "Dignified Work & Instant UPI Payouts for Local Hands (₹450/Task)",
+        work_sub: "Instead of waiting days for municipal contractors, WorkConnect matches surface desilting and debris clearance micro-tasks to registered informal workers living within 100m to 500m of the hotspot.",
+        safety_title: "Safety & Legal Compliance:",
+        safety_desc: "In strict accordance with the <strong>Prohibition of Manual Scavenging Act 2013</strong>, tasks cover <strong>surface-level stormwater desilting and debris clearing only</strong>. Confined-space sewer entry is strictly prohibited. Mandatory safety kits provided.",
+        workers_grid_title: "Vetted Ward 12 Workers within 100m - 500m Range",
+        w1_skill: "Surface Desilting Specialist",
+        w1_tasks: "4.9 (84 tasks completed)",
+        w1_dist: "280 meters away",
+        w2_skill: "Drain Grate & Plastic Clearing",
+        w2_tasks: "5.0 (110 tasks completed)",
+        w2_dist: "410 meters away",
+        w3_skill: "Masonry & Rubble Shifting",
+        w3_tasks: "4.8 (62 tasks completed)",
+        w3_dist: "340 meters away",
+        w3_gear: "Ready on site ✓",
+        w4_skill: "Culvert Clearance Expert",
+        w4_tasks: "4.7 (51 tasks completed)",
+        w4_dist: "490 meters away",
+        label_distance: "Distance:",
+        label_upi: "UPI VPA:",
+        label_kit: "Safety Kit:",
+        w_verified_kit: "Verified & Active ✓",
+        btn_dispatch_micro: "Dispatch ₹450 Micro-Task",
+        dispatch_table_title: "Live Micro-Task Dispatch & Municipal Escrow Status",
+        dispatch_escrow_note: "Funds locked in municipal escrow; released only post-citizen verification",
+        th_ticket: "Ticket ID",
+        th_location: "Location & Issue",
+        th_worker: "Assigned Worker",
+        th_wage: "Wage",
+        th_status: "Escrow Status",
+        th_action: "Action",
+        verify_badge: 'Trust-Based Dual Verification: "Marked Resolved" vs "Citizen Verified"',
+        verify_heading: "On-Street Citizen Audit: Official Ticket Closure & Instant UPI Release",
+        verify_sub: "A municipal worker marking a task as \"Done\" is not enough. The ₹450 escrow is only credited to the worker's bank account once a resident living on that street confirms the fix with before/after photo verification.",
+        verify_awaiting_label: "Awaiting Citizen Audit:",
+        verify_ref: "Ticket Reference: #TN-CBE-W12-0842",
+        verify_task_title: "Masakalipalayam 3rd Cross Road - Stormwater Drain Clearance",
+        label_assigned_worker: "Assigned Worker:",
+        label_reporting_citizen: "Reporting Resident:",
+        verify_worker_marked: "Marked Resolved by Worker (Pending Citizen Sign-off)",
+        label_before_fix: "Before Fix (Reported 09:15 AM)",
+        before_comment: '"Drain choked with plastic waste, black water overflowing onto public road"',
+        label_after_fix: "After Fix (Submitted 11:40 AM)",
+        label_photo_verified: "Lakshmi Submitted Photo ✓",
+        after_comment: '"Plastic debris completely removed, grate cleaned, stormwater flowing freely"',
+        citizen_audit_question: "Resident Field Audit:",
+        citizen_audit_desc: "Are you present at the location? Has the drain blockage been genuinely cleared?",
+        btn_reopen_ticket: "Still Choked (Reopen & Alert JE)",
+        btn_confirm_verify: "Citizen Verified: Release ₹450 UPI",
+        bazaar_badge: "SDG 11.6 & 12: Circular C&D Waste & Digital Material Passports",
+        bazaar_heading: "Demolition Bazaar: Intercepting Debris Before It Chokes Drains",
+        bazaar_sub: "In India, 150–500 million tonnes of Construction & Demolition (C&D) waste are generated annually with <2% formally recycled. Debris dumped into roadside drains is the #1 trigger for monsoon urban floods. Ooru Nalam converts demolition waste into reusable building resources.",
+        bazaar_stat_title: "Ward 12 Circular Diversion:",
+        bazaar_stat_val: "142.6 Tonnes Diverted",
+        passport_estimator_title: "Interactive Demolition Material Passport Estimator",
+        input_struct_type: "Structure Type",
+        opt_residential: "Single-Floor Brick House / Renovation",
+        opt_boundary: "Boundary Wall & Concrete Slab",
+        opt_commercial: "Commercial Storefront Remodel",
+        input_sqft: "Demolition Area (Sq. Feet)",
+        input_site_loc: "Site Location (Ward 12 Street)",
+        passport_yield_title: "Estimated Reusable Material Yield",
+        passport_cert_num: "Passport #CBE-CD-419",
+        mat_bricks: "Reusable Clay Bricks",
+        mat_rubble: "Concrete Rubble",
+        mat_rubble_sub: "For Road Sub-Base",
+        mat_steel: "Scrap Rebar / Steel",
+        mat_steel_sub: "Scrap Value ₹13,300",
+        mat_timber: "Salvaged Timber",
+        mat_timber_sub: "Reusable Beams",
+        label_emissions_offset: "Emissions Offset:",
+        label_landfill_div: "Landfill Diversion: 100%",
+        btn_publish_bazaar: "Publish to Demolition Bazaar",
+        bazaar_listings_title: "Live C&D Exchange for Ward 12 Masons & Builders",
+        status_avail_pickup: "Available for Pickup",
+        l1_title: "2,500 Reusable Heritage Country Bricks",
+        l1_loc: "Location: Avinashi Road, Near G.D. Naidu Museum (1.2 km)",
+        label_condition: "Condition:",
+        l1_cond: "Cleaned red clay bricks",
+        label_price: "Price:",
+        l1_price: "Free (Pickup required)",
+        btn_claim_pickup: "Claim & Book Pickup",
+        status_for_sale: "For Sale",
+        l2_title: "8 Tonnes Crushed Concrete Rubble & Aggregates",
+        l2_loc: "Location: Kalapatti Road, SITRA Junction (0.8 km)",
+        label_app: "Application:",
+        l2_app: "Pothole filling & road base",
+        l2_price: "₹800 / Tractor Load",
+        status_available: "Available",
+        l3_title: "Teak & Neem Structural Roof Beams (450 kg)",
+        l3_loc: "Location: Masakalipalayam Main Road (350 meters)",
+        l3_cond: "Seasoned hardwood, termite-free",
+        l3_price: "₹3,500 Total Lot",
+        team_heading: "Team: Civic Spark",
+        team_sub: "Ooru Nalam (Community Wellbeing) | UN SDG 11 Prototype Presentation",
+        sdg11_title: "SDG 11: Sustainable Cities & Communities",
+        sdg11_t116: "<strong>Target 11.6:</strong> Reduce per capita adverse environmental impact of cities (solid waste & drainage management).",
+        sdg11_t111: "<strong>Target 11.1 / 11.3:</strong> Inclusive, resilient urban basic services for low-income and vulnerable settlements.",
+        sdg11_ind: "<strong>Indicator:</strong> 11.6.1 (Proportion of municipal and demolition waste managed; repeat failure reduction rate).",
+        sdg8_title: "SDG 8: Decent Work & Economic Growth",
+        sdg8_p1: "<strong>Dignified Livelihoods:</strong> Direct-to-bank ₹450 micro-task payments to informal sanitation workers and masons without middlemen leakage.",
+        sdg8_p2: "<strong>Occupational Safety:</strong> Zero confined-space entry; strict compliance with the Manual Scavenging Prohibition Act.",
+        sdg12_title: "SDG 12: Responsible Consumption & Reuse",
+        sdg12_p1: "<strong>Circular Economy:</strong> 100% divert reusable bricks, concrete rubble, and steel from landfills and stormwater drains.",
+        sdg12_p2: "<strong>Digital Material Passports:</strong> Transparent certification connecting demolition sites with low-cost civic infrastructure work.",
+        comp_th1: "Platform Parameter",
+        comp_th2: "Existing Portals (e.g., Swachhata, Local Grievance)",
+        comp_th3: "Ooru Nalam Platform",
+        comp_r1_c1: "Resolution Closure Audit",
+        comp_r1_c2: "Closed unilaterally by municipal staff without verification",
+        comp_r1_c3: "Enforces citizen confirmation on-street (Marked Resolved vs Citizen Verified)",
+        comp_r2_c1: "Recurrence Tracking",
+        comp_r2_c2: "Every repeat failure is logged as an isolated new ticket",
+        comp_r2_c3: "100m / 60-day Civic Memory AI clusters chronic 4x failure zones",
+        comp_r3_c1: "Accessibility & Inclusivity",
+        comp_r3_c2: "Form-heavy, text-only; excludes non-literate residents",
+        comp_r3_c3: "Voice-first reporting with Web Speech AI (Tamil & English)",
+        comp_r4_c1: "C&D Demolition Debris",
+        comp_r4_c2: "Ignored; dumped into drains causing monsoon waterlogging",
+        comp_r4_c3: "Material Passports & Demolition Bazaar connecting local builders",
+        comp_r5_c1: "Local Livelihoods",
+        comp_r5_c2: "Dependent on overstretched municipal sanitation staff",
+        comp_r5_c3: "Dispatches ₹450 micro-tasks to nearby informal workers with instant UPI",
+        modal_upi_badge: "NPCI Instant UPI Direct Transfer Successful",
+        modal_fund_source: "Released from Ward 12 Emergency Maintenance Fund",
+        modal_worker_lbl: "Beneficiary Worker:",
+        modal_vpa_lbl: "UPI VPA / Account:",
+        modal_urn_lbl: "Transaction Ref (URN):",
+        modal_citizen_lbl: "Verified by Citizen:",
+        modal_citizen_val: "Karthik Kumar (Resident Sign-off ✓)",
+        btn_close_ledger: "Close & Update Audit Ledger",
+        footer_title: "Ooru Nalam (Community Wellbeing)",
+        footer_sdg: "• UN SDG Goal 11 Prototype",
+        footer_built_by: "Designed & Built by:"
+      },
+      ta: {
+        top_sdg_badge: "ஐ.நா நிலையான வளர்ச்சி இலக்கு 11: நகரங்கள் & சமூகங்கள்",
+        top_pilot_label: "முன்மாதிரி வார்டு:",
+        top_pilot_loc: "வார்டு 12, கோயம்புத்தூர் மாநகராட்சி, தமிழ்நாடு",
+        top_team_label: "அணி:",
+        voice_audio_on: "குரல் வழிகாட்டல்: ஆன்",
+        voice_audio_off: "குரல் வழிகாட்டல்: ஆஃப்",
+        brand_title: "ஊர் நலம்",
+        brand_sub: "(Ooru Nalam)",
+        badge_closed_loop: "மூடிய சுழற்சி நகர்ப்புற நிர்வாகம்",
+        brand_tagline: '"பிரச்சனையை முன்கணி. சரிசெய்ய உள்ளூர் கைகளுக்கு ஊதியம் கொடு. சரியாகிவிட்டது என நிரூபி."',
+        stat_verified_rate: "மக்கள் உறுதிப்படுத்திய தீர்வு விகிதம்",
+        stat_city_avg: "(நகர சராசரி 41% மட்டுமே)",
+        stat_repeat_reduction: "தொடர் அடைப்பு குறைப்பு",
+        stat_livelihoods: "உள்ளூர் வாழ்வாதாரம்",
+        stat_tasks_count: "(410 பணிகள்)",
+        stat_cd_diverted: "திசைதிருப்பப்பட்ட கட்டிடக் கழிவு",
+        stat_debris_val: "142 டன்கள்",
+        btn_report_issue: "குரல் புகார் பதிவு (Tamil Voice)",
+        tab_overview: "கண்ணோட்டம் & வரைபடம்",
+        tab_citizen: "குடிமக்கள் குரல் தளம்",
+        tab_hotspots: "100மீ நினைவகம் (Civic Memory AI)",
+        tab_work: "பணி இணைப்பு (WorkConnect ₹450)",
+        tab_verify: "மக்கள் உறுதிப்படுத்தல் சுழற்சி",
+        tab_bazaar: "கட்டிடக் கழிவு பஜார் (C&D Passports)",
+        tab_sdg: "SDG 11 திட்டம் & அணி சிவிக் ஸ்பார்க்",
+        hero_pilot_badge: "நேரடி மாதிரி: வார்டு 12, கோயம்புத்தூர் மாநகராட்சி",
+        hero_title: "மூடிய சுழற்சி நகர்ப்புற நிர்வாகம் & உள்ளூர் வாழ்வாதாரத் தளம்",
+        hero_desc: 'நகராட்சி செயலிகள் புகார்களை "முடிந்தது" என தன்னிச்சையாக மூடிவிடுகின்றன. <strong>ஊர் நலம்</strong> 100மீ நினைவகம் மூலம் சாக்கடை அடைப்பு மீண்டும் வருவதை முன்கூட்டியே கணிக்கிறது, உள்ளூர் தொழிலாளர்களுக்கு ₹450 வழங்கி சீரமைக்கிறது, மற்றும் <strong>மக்கள் களத்தில் சரிபார்த்த பின்னரே</strong> புகார் மூடப்படுகிறது.',
+        hero_btn_report: "புதிய குரல் புகார் பதிவு",
+        hero_btn_simulate: "மாதிரி நிகழ்வு உருவகப்படுத்து (Demo)",
+        step1_title: "கண்டறி (Detect)",
+        step1_sub: "தமிழ் குரல் + GPS வரைபடம்",
+        step2_title: "கணி (Predict)",
+        step2_sub: "100மீ/60நாட்கள் தீவிர மையங்கள்",
+        step3_title: "பணியமர்த்து (Create Work)",
+        step3_sub: "உள்ளூர் தொழிலாளிக்கு ₹450 கூலி",
+        step4_title: "சரிபார் (Citizen Verify)",
+        step4_sub: "மக்கள் உறுதிக்கு பின் உடனடி UPI",
+        map_title: "வார்டு 12 புவிசார் வரைபடம் & 100மீ தீவிர மையங்கள்",
+        map_sub: "பீளமேடு - மசக்காளிபாளையம் - பாரதி காலனி சாக்கடை வடிகால் தொடர் கண்காணிப்பு",
+        map_legend_hotspots: "100மீ தீவிர மையங்கள் (4x அடைப்பு)",
+        map_legend_verified: "மக்கள் உறுதியானது",
+        map_legend_circle: "சிவப்பு வட்டம்: 60 நாட்களில் 4+ முறை அடைப்பு ஏற்பட்ட பகுதி",
+        map_legend_marker: "நீல புள்ளி: ₹450 பணியாளர் களத்தில் உள்ள இடம்",
+        btn_recenter: "வார்டு 12 மையத்திற்கு செல்",
+        queue_title: "நேரடி புகார் கண்காணிப்பு",
+        queue_sub: "நிகழ்வு நிலை மற்றும் மக்கள் உறுதிப்படுத்தல் வரிசை",
+        btn_assign_workers: "பணியாளர்களை இணைத்து கூலி வழங்கு (₹450)",
+        metric_mttvr_label: "சராசரி தீர்வு நேரம் (MTTVR)",
+        metric_mttvr_val: "4.2 மணி நேரம்",
+        metric_mttvr_sub: "96 மணி நேரத்திலிருந்து குறைப்பு",
+        metric_fake_closures_label: "தவறான மூடல்கள் தடுப்பு",
+        metric_fake_closures_val: "100% தணிக்கை",
+        metric_fake_closures_sub: "ஒருதலைப்பட்ச மூடல் முற்றிலும் ரத்து",
+        metric_workers_label: "பயனடைந்த தொழிலாளர்கள்",
+        metric_workers_val: "32 தொழிலாளர்கள்",
+        metric_workers_sub: "நேரடி வங்கி UPI பரிமாற்றம்",
+        metric_savings_label: "மாநகராட்சி செலவு மிச்சம்",
+        metric_savings_val: "₹4,30,500",
+        metric_savings_sub: "அவசர JCB செலவுகள் தவிர்ப்பு",
+        citizen_badge: "தமிழ் குரல் & எளிய புகார் பதிவு (Zero-Literacy Tamil Voice)",
+        citizen_heading: "உங்கள் வார்டு பிரச்சனையை குரல் மூலம் எளிதாக சொல்லுங்கள்",
+        citizen_sub: "சாக்கடை அடைப்பு, குப்பை தேக்கம், அல்லது கட்டிடக் கழிவுகளை தமிழில் பேசுங்கள். ஸ்பீச் AI தானாக புரிந்து பதிவு செய்கிறது.",
+        mic_prompt: "மைக் பட்டனை அழுத்தி தமிழில் பேசவும் (Press & Speak)",
+        mic_listening: "கேட்கிறது... தமிழில் இப்போது பேசவும்...",
+        mic_example: 'எ.கா: "சாக்கடை அடைத்து கழிவுநீர் சாலையில் வழிகிறது, துர்நாற்றம் வீசுகிறது"',
+        transcript_label: "நேரடி குரல் உரையாடல் பதிவு (ta-IN Speech-to-Text)",
+        chip_drain: "சாக்கடை அடைப்பு",
+        chip_garbage: "குப்பை தேக்கம்",
+        chip_debris: "கட்டிடக் கழிவு",
+        form_photo_label: "களப் புகைப்படம் & AI கணிப்பொறி பார்வை ஆய்வு",
+        btn_photo_drain: "சாக்கடை படம்",
+        btn_photo_debris: "கட்டிடக் கழிவு படம்",
+        btn_photo_garbage: "தெரு குப்பை",
+        form_category_label: "பிரச்சனை வகை",
+        cat_drain: "சாக்கடை அடைப்பு & கழிவுநீர் தேக்கம்",
+        cat_debris: "கட்டிட இடிபாடு & செங்கல் கழிவு",
+        cat_garbage: "திடக்கழிவு & பிளாஸ்டிக் குப்பை",
+        cat_waterlog: "சாலை குட்டை & மழைநீர் தேக்கம்",
+        form_street_label: "தெரு / பகுதி (வார்டு 12, கோயம்புத்தூர்)",
+        form_phone_label: "தொடர்பு எண் (SMS / WhatsApp உறுதிப்படுத்தலுக்கு)",
+        form_trust_note: "<strong>நம்பகமான மூடல் உத்தரவாதம்:</strong> உங்கள் புகார் பணியாளரால் சரிசெய்யப்பட்ட பின், உங்கள் போனுக்கு SMS வரும். நீங்கள் சரிபார்த்த பின்னரே தீர்வு அதிகாரப்பூர்வமாக ஏற்கப்படும்.",
+        btn_submit_grievance: "புகாரை உடனே பதிவு செய்க (Submit Grievance)",
+        hotspots_badge: "Civic Memory AI: 100-மீட்டர் / 60-நாட்கள் புவிசார் இடஞ்சார்ந்த நினைவகம்",
+        hotspots_heading: "100மீ பரப்பளவு நினைவகம்: 4x தொடர் அடைப்பு முன்கணிப்பு",
+        hotspots_sub: "தற்போது மாநகராட்சியில் ஒரே சாக்கடை 2 மாதங்களில் 4 முறை அடைத்தாலும் தனிப் புகாராக பார்க்கப்படுகிறது. ஊர் நலம் 100 மீட்டருக்குள் ஏற்படும் தொடர் புகார்களை ஒன்றாக இணைத்து தீவிர மையமாக எச்சரிக்கிறது.",
+        hotspots_alert_count: "செயலில் உள்ள தீவிர மையங்கள்: 3 பகுதிகள்",
+        hotspots_alert_sub: "பருவமழை வெள்ள அபாய எச்சரிக்கை செயலில் உள்ளது",
+        hotspot1_badge: "தீவிர அபாயம் (Risk Score: 92/100)",
+        hotspot1_loc: "மசக்காளிபாளையம் 3வது குறுக்கு",
+        hotspot1_title: "மழைநீர் வடிகால் தொடர் பிளாஸ்டிக் அடைப்பு",
+        hotspot1_desc: "60 நாட்களில் <strong>4 முறை</strong> மீண்டும் மீண்டும் நிரம்பி வழிந்துள்ளது. அதிகாரிகள் மூடிய 48 மணி நேரத்தில் மீண்டும் அடைப்பு.",
+        status_premature: "மூடப்பட்டது (தவறு)",
+        status_chronic: "தீவிர மையமாக அறிவிப்பு!",
+        hotspot1_rec: "பரிந்துரை: உள்ளூர் தூர்வாருதல்",
+        btn_dispatch_task: "₹450 பணி அனுப்பு",
+        hotspot2_badge: "நடுத்தர அபாயம் (Risk Score: 78/100)",
+        hotspot2_loc: "ஹோப் காலேஜ் சர்வீஸ் ரோடு",
+        hotspot2_title: "அங்கீகரிக்கப்படாத கட்டிட இடிபாடு கழிவுகள்",
+        hotspot2_desc: "பழைய வீடுகளை இடிக்கும் கழிவுகள் இரவு நேரங்களில் வடிகால் ஓரங்களில் கொட்டப்படுகின்றன.",
+        hotspot2_yield1: "மதிப்பிடப்பட்ட இடிபாடு:",
+        hotspot2_yield2: "மறுபயன்பாட்டு செங்கற்கள்:",
+        hotspot2_threat: "வடிகால் அடைப்பு ஆபத்து:",
+        threat_imminent: "அதிவேகம்",
+        hotspot2_rec: "கட்டிடக் கழிவு பாஸ்போர்ட்",
+        btn_list_bazaar: "பஜாரில் பட்டியலிடு",
+        hotspot3_badge: "வெற்றிகரமாக தணிக்கப்பட்டது (Cleaned)",
+        hotspot3_loc: "பாரதி காலனி கல்வெர்ட்",
+        hotspot3_title: "பாலத்தின் கீழ் வண்டல் மண் தூர்வாருதல்",
+        hotspot3_desc: "உள்ளூர் பணியாளர் காவேரி மற்றும் லட்சுமி மூலம் ₹900 கூட்டுப் பணியாக முழுமையாக அகற்றப்பட்டு மக்கள் உறுதி செய்தனர்.",
+        hotspot3_worker: "ஒதுக்கப்பட்ட பணியாளர்:",
+        hotspot3_signs: "மக்கள் உறுதி:",
+        hotspot3_signs_val: "4 குடியிருப்பாளர்கள் ✓",
+        hotspot3_flow: "தற்போதைய நீர் ஓட்டம்:",
+        hotspot3_flow_val: "100% தடையற்றது",
+        hotspot3_rec: "நிரந்தர தீர்வு ஆய்வு",
+        status_verified: "மக்கள் உறுதியானது ✓",
+        work_badge: "SDG 8 & 11: WorkConnect உள்ளூர் வாழ்வாதாரப் பகிர்வு தளம்",
+        work_heading: "உள்ளூர் கைகளுக்கு வேலை & கண்ணியமான உடனடி ஊதியம் (₹450/பணி)",
+        work_sub: "அரசு ஊழியர்கள் வரும் வரை நாட்கணக்கில் காத்திருக்காமல், வார்டில் 500 மீட்டருக்குள் இருக்கும் பதிவு செய்த துப்புரவு மற்றும் கட்டுமானத் தொழிலாளர்களுக்கு நேரடி வேலை வாய்ப்பு.",
+        safety_title: "பாதுகாப்பு & சட்ட இணக்கம் (Safety Compliance):",
+        safety_desc: "மனிதக் கழிவு அள்ளும் தடைச் சட்டம் 2013-ன் படி <strong>மேற்பரப்பு சாக்கடை தூர்வாருதல் மற்றும் குப்பை அகற்றுதல் மட்டுமே</strong>. பாதாள சாக்கடைக்குள் இறங்குதல் முற்றிலும் தடை செய்யப்பட்டுள்ளது. பாதுகாப்பு கவசங்கள் கட்டாயம்.",
+        workers_grid_title: "அருகிலுள்ள பதிவு பெற்ற தொழிலாளர்கள் (100மீ முதல் 500மீ)",
+        w1_skill: "வடிகால் மேற்பரப்பு தூர்வாருதல்",
+        w1_tasks: "4.9 (84 பணிகள் முடித்தவர்)",
+        w1_dist: "280 மீ தொலைவில்",
+        w2_skill: "சாக்கடை கம்பிவலை தூய்மை",
+        w2_tasks: "5.0 (110 பணிகள் முடித்தவர்)",
+        w2_dist: "410 மீ தொலைவில்",
+        w3_skill: "கொத்தனார் & இடிபாடு கையாளுதல்",
+        w3_tasks: "4.8 (62 பணிகள் முடித்தவர்)",
+        w3_dist: "340 மீ தொலைவில்",
+        w3_gear: "தள்ளுவண்டி தயார் ✓",
+        w4_skill: "வடிகால் தூர்வாரும் நிபுணர்",
+        w4_tasks: "4.7 (51 பணிகள் முடித்தவர்)",
+        w4_dist: "490 மீ தொலைவில்",
+        label_distance: "தொலைவு:",
+        label_upi: "UPI ஐடி:",
+        label_kit: "பாதுகாப்பு உபகரணம்:",
+        w_verified_kit: "சரிபார்க்கப்பட்டது ✓",
+        btn_dispatch_micro: "₹450 பணி ஒதுக்கு (Dispatch)",
+        dispatch_table_title: "நேரடி பணி ஆணைகள் & எஸ்க்ரோ நிலை",
+        dispatch_escrow_note: "வங்கி எஸ்க்ரோவில் பாதுகாப்பு: மக்கள் உறுதி செய்த பின்பே விடுவிக்கப்படும்",
+        th_ticket: "பணி எண்",
+        th_location: "இடம் & பிரச்சனை",
+        th_worker: "தொழிலாளி",
+        th_wage: "தொகை",
+        th_status: "நிலை",
+        th_action: "செயல்பாடு",
+        verify_badge: 'Trust-Based Dual Verification: "Marked Resolved" vs "Citizen Verified"',
+        verify_heading: "மக்கள் கள உறுதிப்படுத்தல்: அதிகாரப்பூர்வ மூடல் மற்றும் உடனடி UPI கூலி",
+        verify_sub: "அதிகாரி அல்லது பணியாளர் \"சரிசெய்துவிட்டேன்\" என்று மட்டுமே கூறினால் போதாது. களத்தில் வசிக்கும் குடிமக்கள் புகைப்படம் பார்த்து உறுதி செய்தால் மட்டுமே ₹450 வங்கிக்கு விடுவிக்கப்படும்.",
+        verify_awaiting_label: "உறுதிப்படுத்தலுக்கு காத்திருப்பவை:",
+        verify_ref: "புகார் எண்: #TN-CBE-W12-0842",
+        verify_task_title: "மசக்காளிபாளையம் 3வது குறுக்குத் தெரு - சாக்கடை அடைப்பு தூர்வாருதல்",
+        label_assigned_worker: "பணியாளர்:",
+        label_reporting_citizen: "பதிவு செய்த குடிமகன்:",
+        verify_worker_marked: "பணியாளர் முடித்ததாக அறிவிப்பு (Marked Resolved)",
+        label_before_fix: "ஆரம்ப நிலை (Before Fix - 09:15 AM)",
+        before_comment: '"சாக்கடை அடைத்து கழிவுநீர் சாலையில் வழிகிறது, கடும் துர்நாற்றம்"',
+        label_after_fix: "சீரமைத்த பின் (After Fix - 11:40 AM)",
+        label_photo_verified: "லட்சுமி பதிவேற்றிய படம் ✓",
+        after_comment: '"பிளாஸ்டிக் கழிவுகள் முழுமையாக அகற்றப்பட்டு நீர் ஓட்டம் சீரானது"',
+        citizen_audit_question: "குடிமகன் சரிபார்த்தல் முடிவு:",
+        citizen_audit_desc: "நீங்கள் களத்தில் உள்ளீர்களா? பிரச்சனை உண்மையாகவே தீர்க்கப்பட்டுள்ளதா?",
+        btn_reopen_ticket: "இன்னும் சரிசெய்யப்படவில்லை (Reopen & Alert JE)",
+        btn_confirm_verify: "முழுமையாக சரிசெய்யப்பட்டது (Verify & Release ₹450 UPI)",
+        bazaar_badge: "SDG 11.6 & 12: கட்டிட இடிபாடு மறுபயன்பாடு & டிஜிட்டல் பாஸ்போர்ட்",
+        bazaar_heading: "கட்டிடக் கழிவு பாஸ்போர்ட்: சாக்கடை அடைப்பை மூலத்திலேயே தடுத்தல்",
+        bazaar_sub: "இந்தியாவில் ஆண்டுதோறும் 150-500 மில்லியன் டன் கட்டிடக் கழிவுகளில் 2%-க்கும் குறைவானதே மறுசுழற்சி செய்யப்படுகிறது. மீதமுள்ள செங்கற்களும் காரைகளும் சாக்கடை வடிகாலில் கொட்டப்பட்டு வெள்ளத்திற்கு காரணமாகின்றன. ஊர் நலம் இடிபாடுகளை மறுபயன்பாட்டிற்கு மாற்றுகிறது.",
+        bazaar_stat_title: "வார்டு 12 மறுபயன்பாட்டு சாதனை:",
+        bazaar_stat_val: "142.6 டன்கள் திசைதிருப்பப்பட்டது",
+        passport_estimator_title: "இடிபாடு தள பொருள் மதிப்பீட்டுக் கருவி (Material Passport)",
+        input_struct_type: "கட்டிட வகை (Structure Type)",
+        opt_residential: "பழைய வீட்டின் சுவர் / அறை (Single-Floor Brick House)",
+        opt_boundary: "மதில் சுவர் & கான்கிரீட் தளம் (Boundary Wall & Slab)",
+        opt_commercial: "வணிகக் கடை புதுப்பித்தல் (Commercial Renovation)",
+        input_sqft: "இடிபாடு பரப்பளவு (Sq. Feet)",
+        input_site_loc: "தளம் உள்ள இடம் (வார்டு 12 தெரு)",
+        passport_yield_title: "மதிப்பிடப்பட்ட மறுபயன்பாட்டு பொருட்கள் (Yield)",
+        passport_cert_num: "பாஸ்போர்ட் சான்று #CBE-CD-419",
+        mat_bricks: "சுட்ட செங்கற்கள்",
+        mat_rubble: "கான்கிரீட் ஜல்லி",
+        mat_rubble_sub: "சாலை அடித்தளத்திற்கு",
+        mat_steel: "மறுசுழற்சி இரும்பு",
+        mat_steel_sub: "ஸ்கிராப் மதிப்பு ₹13,300",
+        mat_timber: "மரக்கட்டைகள்",
+        mat_timber_sub: "மறுபயன்பாட்டு உத்தரம்",
+        label_emissions_offset: "கார்பன் சேமிப்பு:",
+        label_landfill_div: "நிலப்பரப்பு கழிவு தவிர்ப்பு: 100%",
+        btn_publish_bazaar: "பஜாரில் பட்டியலிடு (Publish to Bazaar)",
+        bazaar_listings_title: "வார்டு 12 கிடைக்கும் பொருட்கள் (Live C&D Exchange)",
+        status_avail_pickup: "கிடைக்கிறது (Ready for Pickup)",
+        l1_title: "2,500 மறுபயன்பாட்டு பாரம்பரிய செங்கற்கள்",
+        l1_loc: "இடம்: அவினாசி ரோடு, ஜி.டி. நாயுடு அருங்காட்சியகம் அருகில் (1.2 கி.மீ)",
+        label_condition: "நிலை:",
+        l1_cond: "களிமண் செங்கற்கள், சுத்தம் செய்யப்பட்டது",
+        label_price: "விலை:",
+        l1_price: "இலவசம் (எடுத்துச் செல்ல வேண்டும்)",
+        btn_claim_pickup: "எடுத்துச் செல்ல முன்பதிவு செய் (Claim)",
+        status_for_sale: "விற்பனைக்கு",
+        l2_title: "8 டன்கள் கான்கிரீட் ஜல்லி & கல் துண்டுகள்",
+        l2_loc: "இடம்: காளப்பட்டி ரோடு, சித்ரா சந்திப்பு (0.8 கி.மீ)",
+        label_app: "பயன்பாடு:",
+        l2_app: "குட்டை நிரப்புதல் & சாலை அடித்தளம்",
+        l2_price: "₹800 / டிராக்டர் சுமை",
+        status_available: "கிடைக்கிறது",
+        l3_title: "தேக்கு & வேம்பு உத்திரக் கட்டைகள் (450 கிலோ)",
+        l3_loc: "இடம்: மசக்காளிபாளையம் மெயின் ரோடு (350 மீ)",
+        l3_cond: "உறுதியான மரக்கட்டைகள்",
+        l3_price: "மலிவு விலை (₹3,500 மொத்தம்)",
+        team_heading: "அணி: சிவிக் ஸ்பார்க் (Team Civic Spark)",
+        team_sub: "Ooru Nalam (ஊர் நலம்) | SDG Prototype Presentation Model",
+        sdg11_title: "SDG 11: நிலையான நகரங்கள் & சமூகங்கள்",
+        sdg11_t116: "<strong>இலக்கு 11.6:</strong> நகர்ப்புற தனிநபர் சுற்றுச்சூழல் பாதிப்பு குறைப்பு, திடக்கழிவு மற்றும் வடிகால் மேலாண்மை.",
+        sdg11_t111: "<strong>இலக்கு 11.1 / 11.3:</strong> அனைத்து தரப்பு மக்களுக்கும் எளிதில் அணுகக்கூடிய நகர்ப்புற தூய்மை சேவைகள்.",
+        sdg11_ind: "<strong>குறியீடு:</strong> 11.6.1 (நிர்வகிக்கப்பட்ட நகராட்சி மற்றும் கட்டுமானக் கழிவுகளின் விகிதம்).",
+        sdg8_title: "SDG 8: கண்ணியமான பணி & பொருளாதார வளர்ச்சி",
+        sdg8_p1: "<strong>கண்ணியமான பணி:</strong> அமைப்புசாரா துப்புரவு மற்றும் கட்டுமானத் தொழிலாளர்களுக்கு இடைத்தரகர்கள் இல்லாமல் நேரடியாக ₹450 மைக்ரோ ஊதியம்.",
+        sdg8_p2: "<strong>பாதுகாப்பு:</strong> மனிதக் கழிவு அள்ளும் தடைச் சட்டம் பின்பற்றி, பாதுகாப்பு கவசங்களுடன் மேற்பரப்புப் பணிகள் மட்டும்.",
+        sdg12_title: "SDG 12: பொறுப்பான நுகர்வு & மறுபயன்பாடு",
+        sdg12_p1: "<strong>சுழற்சிப் பொருளாதாரம்:</strong> இடிக்கப்படும் கட்டிட செங்கற்கள், ஜல்லி மற்றும் கம்பிகளை நிலப்பரப்பிலும் சாக்கடையிலும் கொட்டாமல் 100% மறுபயன்பாடு செய்தல்.",
+        sdg12_p2: "<strong>இடிபாடு பாஸ்போர்ட்:</strong> ஒவ்வொரு இடிபாடு தளத்திற்கும் டிஜிட்டல் சான்றிதழ் வழங்கி வெளிப்படைத்தன்மையை உறுதிப்படுத்துதல்.",
+        comp_th1: "அம்சங்கள்",
+        comp_th2: "தற்போதைய அரசு செயலிகள் (Swachhata, ULB)",
+        comp_th3: "ஊர் நலம் (Ooru Nalam Platform)",
+        comp_r1_c1: "புகார் மூடல் தணிக்கை",
+        comp_r1_c2: "அதிகாரிகளால் தன்னிச்சையாக 'Closed' செய்யப்படுகிறது",
+        comp_r1_c3: "மக்கள் களத்தில் உறுதி செய்த பின்னரே மூடல் (Citizen Verified)",
+        comp_r2_c1: "தொடர் அடைப்பு கண்காணிப்பு",
+        comp_r2_c2: "ஒவ்வொரு முறையும் தனித் தனி புகாராக மட்டுமே",
+        comp_r2_c3: "100மீ / 60 நாட்கள் நினைவக AI (4x அடைப்பு தீவிர மைய எச்சரிக்கை)",
+        comp_r3_c1: "பயனர் அணுகல் (Accessibility)",
+        comp_r3_c2: "படிவங்கள், ஆங்கிலம், எழுத்தறிவு தேவை",
+        comp_r3_c3: "முழுமையான தமிழ் மற்றும் ஆங்கில குரல் பதிவு (ta-IN & en-US)",
+        comp_r4_c1: "கட்டிட இடிபாடு மேலாண்மை",
+        comp_r4_c2: "தனித்து விடப்படுகிறது; சாக்கடையில் கொட்டப்படுகிறது",
+        comp_r4_c3: "இடிபாடு பாஸ்போர்ட் மற்றும் நேரடி கட்டுமானப் பொருட்கள் பஜார்",
+        comp_r5_c1: "வாழ்வாதாரம் & ஊதியம்",
+        comp_r5_c2: "ஒப்பந்தக்காரர் இடைத்தரகர் தலையீடு",
+        comp_r5_c3: "அருகிலுள்ள உள்ளூர் தொழிலாளிக்கு நேரடி ₹450 UPI பரிமாற்றம்",
+        modal_upi_badge: "NPCI உடனடி UPI பரிமாற்றம் வெற்றி",
+        modal_fund_source: "வார்டு 12 அவசர பராமரிப்பு நிதியிலிருந்து விடுவிக்கப்பட்டது",
+        modal_worker_lbl: "பெறுநர் (Beneficiary):",
+        modal_vpa_lbl: "UPI ஐடி / VPA:",
+        modal_urn_lbl: "பரிவர்த்தனை எண்:",
+        modal_citizen_lbl: "மக்கள் சரிபார்த்தவர்:",
+        modal_citizen_val: "கார்த்திக் குமார் (குடிமகன் ✓)",
+        btn_close_ledger: "மூடுக (Close & Update Audit Ledger)",
+        footer_title: "ஊர் நலம் (Ooru Nalam)",
+        footer_sdg: "• ஐ.நா நிலையான வளர்ச்சி இலக்கு 11 முன்மாதிரி",
+        footer_built_by: "வடிவமைப்பு:"
+      }
+    };
+
+    // --- APPLICATION STATE ---
+    let currentLang = localStorage.getItem('ooru_nalam_lang') || 'en';
+    let voiceAudioEnabled = true;
+    let isRecording = false;
+    let recognition = null;
+    let map = null;
+    let markersLayer = null;
+    let hotspotsLayer = null;
+
+    // Realistic Ward 12 Coimbatore Coordinates
+    const WARD_12_CENTER = [11.0255, 76.9950]; // Peelamedu / Masakalipalayam Area
+
+    let incidents = [
+      {
+        id: 'TN-CBE-W12-0842',
+        titleEn: 'Masakalipalayam 3rd Cross - Stormwater Drain Choke',
+        titleTa: 'மசக்காளிபாளையம் 3வது குறுக்குத் தெரு - சாக்கடை அடைப்பு',
+        category: 'drain',
+        location: 'Masakalipalayam 3rd Cross, Ward 12',
+        coords: [11.0254, 76.9948],
+        status: 'pending_verify', // reported -> dispatched -> pending_verify -> citizen_verified
+        worker: 'Lakshmi (லட்சுமி)',
+        workerUpi: 'lakshmi@oksbi',
+        wage: 450,
+        reporter: 'Karthik Kumar',
+        reporterPhone: '+91 98421 55670',
+        reportTime: 'Today, 09:15 AM',
+        beforeImg: 'https://images.unsplash.com/photo-1621451537084-482c73073a0f?auto=format&fit=crop&w=600&q=80',
+        afterImg: 'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=600&q=80',
+        isHotspot: true,
+        repeatCount: 4,
+        transcriptEn: 'Stormwater drain is choked with plastic silt and overflowing onto the street.',
+        transcriptTa: 'சாக்கடை அடைத்து கழிவுநீர் சாலையில் வழிகிறது, உடனே சரிசெய்ய வேண்டும்.'
+      },
+      {
+        id: 'TN-CBE-W12-0841',
+        titleEn: 'Hope College Service Road - Illegal Demolition Rubble Dump',
+        titleTa: 'ஹோப் காலேஜ் சர்வீஸ் ரோடு - கட்டிடக் கழிவு கொட்டல்',
+        category: 'debris',
+        location: 'Hope College Service Road, Ward 12',
+        coords: [11.0280, 77.0010],
+        status: 'dispatched',
+        worker: 'Murugan (முருகன்)',
+        workerUpi: 'murugan.mason@ybl',
+        wage: 450,
+        reporter: 'Suresh Babu',
+        reporterPhone: '+91 97890 12345',
+        reportTime: 'Today, 08:30 AM',
+        beforeImg: 'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=600&q=80',
+        afterImg: null,
+        isHotspot: true,
+        repeatCount: 3,
+        transcriptEn: 'Old house demolition rubble and broken bricks dumped along the roadside drain channel.',
+        transcriptTa: 'பழைய வீட்டை இடித்த செங்கற்கள் மற்றும் காரைக் கழிவுகள் ரோட்டோரம் கொட்டப்பட்டுள்ளன.'
+      },
+      {
+        id: 'TN-CBE-W12-0840',
+        titleEn: 'Bharathi Colony Culvert - Silt & Plastic Clearance',
+        titleTa: 'பாரதி காலனி கல்வெர்ட் - வண்டல் மண் தூர்வாருதல்',
+        category: 'drain',
+        location: 'Bharathi Colony Culvert, Ward 12',
+        coords: [11.0220, 76.9910],
+        status: 'citizen_verified',
+        worker: 'Kaveri (காவேரி)',
+        workerUpi: 'kaveri.cbe@icici',
+        wage: 450,
+        reporter: 'Anandi',
+        reporterPhone: '+91 94421 88330',
+        reportTime: 'Yesterday, 03:00 PM',
+        beforeImg: 'https://images.unsplash.com/photo-1621451537084-482c73073a0f?auto=format&fit=crop&w=600&q=80',
+        afterImg: 'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=600&q=80',
+        isHotspot: false,
+        repeatCount: 1,
+        transcriptEn: 'Culvert grate was blocked with bottles and silt. Completely cleared and verified.',
+        transcriptTa: 'கல்வெர்ட்டின் கீழ் பிளாஸ்டிக் பாட்டில்கள் அடைத்து மழைநீர் தேங்கி நிற்கிறது.'
+      },
+      {
+        id: 'TN-CBE-W12-0839',
+        titleEn: 'Kalapatti Road Junction - Roadside Waste Pile',
+        titleTa: 'காளப்பட்டி ரோடு சந்திப்பு - தெருவோர குப்பை தேக்கம்',
+        category: 'garbage',
+        location: 'Kalapatti Road Junction, Ward 12',
+        coords: [11.0310, 76.9980],
+        status: 'reported',
+        worker: null,
+        wage: 450,
+        reporter: 'Muthusamy',
+        reporterPhone: '+91 98422 44331',
+        reportTime: 'Today, 10:45 AM',
+        beforeImg: 'https://images.unsplash.com/photo-1605600659908-0ef719419d41?auto=format&fit=crop&w=600&q=80',
+        afterImg: null,
+        isHotspot: false,
+        repeatCount: 1,
+        transcriptEn: 'Waste bin overflowed, debris scattering onto the pedestrian walking area.',
+        transcriptTa: 'குப்பை தொட்டி நிரம்பி தெருவில் சிதறி கிடக்கிறது.'
+      }
+    ];
+
+    // --- DYNAMIC LANGUAGE SWITCHER ENGINE ---
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('ooru_nalam_lang', lang);
+
+      // 1. Update button styling
+      const enBtn = document.getElementById('langEnBtn');
+      const taBtn = document.getElementById('langTaBtn');
+      if (lang === 'en') {
+        enBtn.classList.add('lang-active');
+        taBtn.classList.remove('lang-active');
+      } else {
+        taBtn.classList.add('lang-active');
+        enBtn.classList.remove('lang-active');
+      }
+
+      // 2. Iterate and replace all elements with data-i18n attribute
+      const dict = translations[lang] || translations['en'];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          // If element contains HTML (like <strong> tags), set innerHTML; otherwise textContent
+          if (dict[key].includes('<')) {
+            el.innerHTML = dict[key];
+          } else {
+            el.textContent = dict[key];
+          }
+        }
+      });
+
+      // 3. Update input placeholders & select options
+      const catSelect = document.getElementById('formCategory');
+      if (catSelect) {
+        catSelect.options[0].text = dict.cat_drain;
+        catSelect.options[1].text = dict.cat_debris;
+        catSelect.options[2].text = dict.cat_garbage;
+        catSelect.options[3].text = dict.cat_waterlog;
+      }
+
+      const demoTypeSelect = document.getElementById('demolitionType');
+      if (demoTypeSelect) {
+        demoTypeSelect.options[0].text = dict.opt_residential;
+        demoTypeSelect.options[1].text = dict.opt_boundary;
+        demoTypeSelect.options[2].text = dict.opt_commercial;
+      }
+
+      // 4. Update voice recognition language
+      if (recognition) {
+        recognition.lang = lang === 'ta' ? 'ta-IN' : 'en-US';
+      }
+
+      // 5. Re-render dynamic queues
+      renderDashboard();
+      calculateDemolitionPassport();
+
+      // Audio notification
+      if (lang === 'en') {
+        speakGuidanceText('English language activated');
+      } else {
+        speakGuidanceText('தமிழ் மொழி செயல்படுத்தப்பட்டது');
+      }
+    }
+
+    // --- Web Audio Synthesizer (Chimes & Payout Sounds) ---
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+      },
+      playChime(type = 'success') {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          if (type === 'success') {
+            osc.frequency.setValueAtTime(587.33, this.ctx.currentTime); // D5
+            osc.frequency.setValueAtTime(880, this.ctx.currentTime + 0.1); // A5
+            gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.4);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.4);
+          } else if (type === 'payout') {
+            // Cash chime sequence
+            [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+              const o = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              o.connect(g);
+              g.connect(this.ctx.destination);
+              o.frequency.value = freq;
+              g.gain.setValueAtTime(0.12, this.ctx.currentTime + idx * 0.08);
+              g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.08 + 0.35);
+              o.start(this.ctx.currentTime + idx * 0.08);
+              o.stop(this.ctx.currentTime + idx * 0.08 + 0.35);
+            });
+          }
+        } catch (e) {
+          console.warn('Audio play bypassed:', e);
+        }
+      }
+    };
+
+    // Text to Speech Voice Guidance
+    function speakGuidanceText(text) {
+      if (!voiceAudioEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = currentLang === 'ta' ? 'ta-IN' : 'en-US';
+        utterance.rate = 1.0;
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        console.warn('Speech synthesis bypassed:', err);
+      }
+    }
+
+    function speakGuidance(key) {
+      if (key === 'voice_nav') {
+        const text = currentLang === 'ta' 
+          ? 'குடிமக்கள் குரல் தளம் திறக்கப்பட்டது. உங்கள் புகாரை குரல் அல்லது படம் மூலம் பகிரவும்.'
+          : 'Citizen voice portal opened. Speak or upload your grievance.';
+        speakGuidanceText(text);
+      }
+    }
+
+    function toggleSpeechAudio() {
+      voiceAudioEnabled = !voiceAudioEnabled;
+      const btnText = document.getElementById('voiceStatusText');
+      const dict = translations[currentLang];
+      btnText.innerText = voiceAudioEnabled ? dict.voice_audio_on : dict.voice_audio_off;
+      if (voiceAudioEnabled) {
+        speakGuidanceText(currentLang === 'ta' ? 'குரல் வழிகாட்டுதல் இயக்கப்பட்டது' : 'Voice audio enabled');
+      }
+    }
+
+    // --- Web Speech Recognition (Dynamic ta-IN & en-US) ---
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        document.getElementById('speechStatusText').innerText = currentLang === 'ta'
+          ? 'உங்கள் உலாவியில் ஸ்பீச் ரெகக்னிஷன் ஆதரவு இல்லை. (Preset பொத்தான்களைப் பயன்படுத்தவும்)'
+          : 'Speech recognition not supported in this browser. Use preset chips below.';
+        return;
+      }
+      recognition = new SpeechRecognition();
+      recognition.lang = currentLang === 'ta' ? 'ta-IN' : 'en-US';
+      recognition.continuous = false;
+      recognition.interimResults = true;
+
+      recognition.onstart = function() {
+        isRecording = true;
+        document.getElementById('micPulseWave').classList.remove('hidden');
+        document.getElementById('speechRecordBtn').classList.add('scale-110', 'from-rose-600', 'to-red-500');
+        const dict = translations[currentLang];
+        document.getElementById('speechStatusText').innerText = dict.mic_listening;
+      };
+
+      recognition.onresult = function(event) {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          transcript += event.results[i][0].transcript;
+        }
+        document.getElementById('liveVoiceTranscript').innerText = `"${transcript}"`;
+      };
+
+      recognition.onerror = function(event) {
+        console.warn('Speech recognition error:', event.error);
+        isRecording = false;
+        resetMicUI();
+      };
+
+      recognition.onend = function() {
+        isRecording = false;
+        resetMicUI();
+        AudioEngine.playChime('success');
+      };
+    }
+
+    function toggleSpeechRecognition() {
+      AudioEngine.init();
+      if (!recognition) initSpeechRecognition();
+      if (!recognition) return;
+
+      if (isRecording) {
+        recognition.stop();
+      } else {
+        try {
+          recognition.lang = currentLang === 'ta' ? 'ta-IN' : 'en-US';
+          recognition.start();
+        } catch (e) {
+          console.warn('Recognition start retry:', e);
+        }
+      }
+    }
+
+    function resetMicUI() {
+      document.getElementById('micPulseWave').classList.add('hidden');
+      document.getElementById('speechRecordBtn').classList.remove('scale-110', 'from-rose-600', 'to-red-500');
+      const dict = translations[currentLang];
+      document.getElementById('speechStatusText').innerText = dict.mic_prompt;
+    }
+
+    function setVoiceSample(chipKey) {
+      AudioEngine.playChime('success');
+      let text = '';
+      if (chipKey === 'chip_drain') {
+        text = currentLang === 'ta'
+          ? 'சாக்கடை அடைத்து கழிவுநீர் சாலையில் வழிகிறது, உடனடியாக தூர்வார வேண்டும்.'
+          : 'Stormwater drain is choked with plastic waste and overflowing onto the street.';
+        document.getElementById('formCategory').value = 'drain';
+        setPresetPhoto('drain');
+      } else if (chipKey === 'chip_garbage') {
+        text = currentLang === 'ta'
+          ? 'தெரு மூலையில் குப்பை தேங்கி துர்நாற்றம் வீசுகிறது, அப்புறப்படுத்த வேண்டும்.'
+          : 'Uncollected garbage heap attracting pests on the street corner.';
+        document.getElementById('formCategory').value = 'garbage';
+        setPresetPhoto('garbage');
+      } else if (chipKey === 'chip_debris') {
+        text = currentLang === 'ta'
+          ? 'கட்டிட இடிபாடுகள் மற்றும் செங்கற்கள் வடிகாலில் கொட்டப்பட்டுள்ளன.'
+          : 'Demolition bricks and concrete debris dumped illegally into drain channel.';
+        document.getElementById('formCategory').value = 'debris';
+        setPresetPhoto('debris');
+      }
+
+      document.getElementById('liveVoiceTranscript').innerText = `"${text}"`;
+      speakGuidanceText(text);
+    }
+
+    function setPresetPhoto(type) {
+      const img = document.getElementById('formPhotoPreview');
+      const badge = document.getElementById('aiVisionBadge');
+      if (type === 'drain') {
+        img.src = 'https://images.unsplash.com/photo-1621451537084-482c73073a0f?auto=format&fit=crop&w=600&q=80';
+        badge.innerHTML = currentLang === 'ta'
+          ? '<i data-lucide="scan" class="w-3.5 h-3.5 text-emerald-400"></i> AI: பிளாஸ்டிக் சாக்கடை அடைப்பு (94%)'
+          : '<i data-lucide="scan" class="w-3.5 h-3.5 text-emerald-400"></i> AI: Plastic Silt Choke (94%)';
+      } else if (type === 'debris') {
+        img.src = 'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=600&q=80';
+        badge.innerHTML = currentLang === 'ta'
+          ? '<i data-lucide="scan" class="w-3.5 h-3.5 text-amber-400"></i> AI: கட்டிட இடிபாடு கழிவு ~4.2 டன்கள் (89%)'
+          : '<i data-lucide="scan" class="w-3.5 h-3.5 text-amber-400"></i> AI: C&D Rubble Debris ~4.2 Tonnes (89%)';
+      } else {
+        img.src = 'https://images.unsplash.com/photo-1605600659908-0ef719419d41?auto=format&fit=crop&w=600&q=80';
+        badge.innerHTML = currentLang === 'ta'
+          ? '<i data-lucide="scan" class="w-3.5 h-3.5 text-sky-400"></i> AI: தெருவோர திடக்கழிவு குவியல் (96%)'
+          : '<i data-lucide="scan" class="w-3.5 h-3.5 text-sky-400"></i> AI: Street Solid Waste Pile (96%)';
+      }
+      lucide.createIcons();
+    }
+
+    // --- Tab Navigation ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-tab').forEach(el => {
+        el.classList.remove('bg-slate-800', 'text-emerald-400');
+        el.classList.add('text-slate-400');
+      });
+
+      const target = document.getElementById(`tabContent-${tabId}`);
+      const btn = document.getElementById(`nav-${tabId}`);
+      if (target) target.classList.remove('hidden');
+      if (btn) {
+        btn.classList.add('bg-slate-800', 'text-emerald-400');
+        btn.classList.remove('text-slate-400');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Trigger map resize if opening dashboard
+      if (tabId === 'dashboard' && map) {
+        setTimeout(() => map.invalidateSize(), 200);
+      }
+    }
+
+    // --- Leaflet Ward 12 Map Initialization ---
+    function initWardMap() {
+      const mapContainer = document.getElementById('wardMap');
+      if (!mapContainer || map) return;
+
+      map = L.map('wardMap', {
+        center: WARD_12_CENTER,
+        zoom: 15,
+        zoomControl: true
+      });
+
+      // CartoDB Positron clean map tiles
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }).addTo(map);
+
+      hotspotsLayer = L.layerGroup().addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+
+      renderMapLayers();
+    }
+
+    function renderMapLayers() {
+      if (!map) return;
+      hotspotsLayer.clearLayers();
+      markersLayer.clearLayers();
+
+      const isTa = currentLang === 'ta';
+
+      // 1. Draw 100m Spatio-Temporal Hotspot Rings
+      // Masakalipalayam Hotspot (100m radius circle)
+      const hotspotCircle1 = L.circle([11.0254, 76.9948], {
+        color: '#ef4444',
+        fillColor: '#f87171',
+        fillOpacity: 0.22,
+        radius: 100, // 100m spatial memory
+        weight: 2
+      }).addTo(hotspotsLayer);
+
+      hotspotCircle1.bindPopup(isTa ? `
+        <div class="text-xs">
+          <strong class="text-rose-700 font-extrabold">🚨 100மீ தீவிர மைய எச்சரிக்கை</strong><br>
+          <b>மசக்காளிபாளையம் 3வது குறுக்கு</b><br>
+          60 நாட்களில் 4 முறை அடைப்பு ஏற்பட்டுள்ளது.<br>
+          <span class="text-slate-500">பருவமழை வெள்ள அபாய குறியீடு: 92/100</span>
+        </div>
+      ` : `
+        <div class="text-xs">
+          <strong class="text-rose-700 font-extrabold">🚨 100m Hotspot Alert</strong><br>
+          <b>Masakalipalayam 3rd Cross</b><br>
+          4 repeat chokes detected in past 60 days.<br>
+          <span class="text-slate-500">Monsoon Overflow Risk Score: 92/100</span>
+        </div>
+      `);
+
+      // Hope College Hotspot (100m radius)
+      const hotspotCircle2 = L.circle([11.0280, 77.0010], {
+        color: '#f59e0b',
+        fillColor: '#fbbf24',
+        fillOpacity: 0.2,
+        radius: 100,
+        weight: 2
+      }).addTo(hotspotsLayer);
+
+      hotspotCircle2.bindPopup(isTa ? `
+        <div class="text-xs">
+          <strong class="text-amber-700 font-extrabold">⚠️ கட்டிட இடிபாடு மையம்</strong><br>
+          <b>ஹோப் காலேஜ் சர்வீஸ் ரோடு</b><br>
+          அங்கீகரிக்கப்படாத கழிவுகள் வடிகால் அருகே கொட்டல்.
+        </div>
+      ` : `
+        <div class="text-xs">
+          <strong class="text-amber-700 font-extrabold">⚠️ C&D Debris Hotspot</strong><br>
+          <b>Hope College Service Road</b><br>
+          Unauthorized construction dumping near drain canal.
+        </div>
+      `);
+
+      // 2. Incident Pin Markers
+      incidents.forEach(item => {
+        let pinColor = '#ef4444';
+        let statusBadge = isTa ? 'காத்திருப்பு' : 'Pending Dispatch';
+        if (item.status === 'dispatched') {
+          pinColor = '#0284c7';
+          statusBadge = isTa ? 'பணியாளர் களத்தில்' : 'Worker Dispatched';
+        } else if (item.status === 'pending_verify') {
+          pinColor = '#d97706';
+          statusBadge = isTa ? 'மக்கள் உறுதி நிலுவை' : 'Awaiting Citizen Sign-off';
+        } else if (item.status === 'citizen_verified') {
+          pinColor = '#10b981';
+          statusBadge = isTa ? 'மக்கள் உறுதியானது ✓' : 'Citizen Verified ✓';
+        }
+
+        const markerHtml = `
+          <div style="background-color: ${pinColor};" class="w-7 h-7 rounded-full border-2 border-white shadow-lg flex items-center justify-center text-white text-[10px] font-bold">
+            ${item.category === 'drain' ? '🌊' : item.category === 'debris' ? '🧱' : '🗑️'}
+          </div>
+        `;
+
+        const customIcon = L.divIcon({
+          className: 'custom-pin',
+          html: markerHtml,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+
+        const title = isTa ? item.titleTa : item.titleEn;
+        const transcript = isTa ? item.transcriptTa : item.transcriptEn;
+
+        const marker = L.marker(item.coords, { icon: customIcon }).addTo(markersLayer);
+        marker.bindPopup(`
+          <div class="text-xs font-sans space-y-1">
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background-color: ${pinColor}22; color: ${pinColor};">${statusBadge}</span>
+            <div class="font-bold text-slate-900 mt-1">${title}</div>
+            <div class="text-slate-600">${transcript}</div>
+            <div class="text-slate-500 text-[10px]">${isTa ? 'மைக்ரோ கூலி' : 'Micro-Task Wage'}: ₹${item.wage}</div>
+          </div>
+        `);
+      });
+    }
+
+    function centerWardMap() {
+      if (map) map.setView(WARD_12_CENTER, 15);
+    }
+
+    // --- Render Incidents & Dashboard ---
+    function renderDashboard() {
+      const container = document.getElementById('dashboardIncidentList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      let pendingVerifyCount = 0;
+      const isTa = currentLang === 'ta';
+
+      incidents.forEach(item => {
+        if (item.status === 'pending_verify') pendingVerifyCount++;
+
+        let statusClass = 'bg-rose-100 text-rose-800 border-rose-200';
+        let statusText = isTa ? 'பதிவு செய்யப்பட்டது' : 'Reported';
+        if (item.status === 'dispatched') {
+          statusClass = 'bg-sky-100 text-sky-800 border-sky-200';
+          statusText = isTa ? `களத்தில்: ${item.worker}` : `Dispatched: ${item.worker}`;
+        } else if (item.status === 'pending_verify') {
+          statusClass = 'bg-amber-100 text-amber-800 border-amber-300 font-bold';
+          statusText = isTa ? 'மக்கள் உறுதி நிலுவை' : 'Citizen Audit Pending';
+        } else if (item.status === 'citizen_verified') {
+          statusClass = 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold';
+          statusText = isTa ? 'மக்கள் உறுதியானது ✓' : 'Citizen Verified ✓';
+        }
+
+        const title = isTa ? item.titleTa : item.titleEn;
+        const transcript = isTa ? item.transcriptTa : item.transcriptEn;
+
+        const div = document.createElement('div');
+        div.className = 'p-3 hover:bg-slate-50 transition rounded-xl flex flex-col justify-between';
+        div.innerHTML = `
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${statusClass}">${statusText}</span>
+                ${item.isHotspot ? `<span class="text-[10px] font-black px-1.5 py-0.2 rounded bg-rose-500 text-white">4x Hotspot</span>` : ''}
+                <span class="text-[10px] font-mono text-slate-400">#${item.id}</span>
+              </div>
+              <h4 class="font-bold text-xs text-slate-900 mt-1.5 leading-snug">${title}</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">"${transcript}"</p>
+            </div>
+            <img src="${item.beforeImg}" alt="Thumb" class="w-12 h-12 object-cover rounded-lg border border-slate-200 shrink-0"/>
+          </div>
+
+          <div class="mt-2 pt-2 border-t border-slate-100 flex justify-between items-center text-[11px] text-slate-500">
+            <span>${isTa ? 'எஸ்க்ரோ கூலி:' : 'Escrow Wage:'} <strong class="text-slate-800">₹${item.wage}</strong></span>
+            ${item.status === 'pending_verify' ? `
+              <button onclick="switchTab('verify')" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-lg text-[10px] transition">
+                ${isTa ? 'சரிபார் (Audit Fix)' : 'Audit Fix'}
+              </button>
+            ` : item.status === 'reported' ? `
+              <button onclick="switchTab('workconnect')" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg text-[10px] transition">
+                ${isTa ? 'பணியாளர் அனுப்பு' : 'Assign Worker'}
+              </button>
+            ` : `
+              <span class="text-emerald-700 font-bold flex items-center gap-0.5">
+                <i data-lucide="check" class="w-3 h-3"></i> ${isTa ? 'தீர்வு உறுதியானது' : 'Verified Closed'}
+              </span>
+            `}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      document.getElementById('totalIncidentsCount').innerText = isTa 
+        ? `${incidents.length} நிகழ்வுகள்` 
+        : `${incidents.length} Incidents`;
+      document.getElementById('badgePendingVerify').innerText = pendingVerifyCount;
+      document.getElementById('pendingVerifyCountDisplay').innerText = isTa
+        ? `${pendingVerifyCount} பணிகள் நிலுவை`
+        : `${pendingVerifyCount} Task${pendingVerifyCount === 1 ? '' : 's'} Pending`;
+
+      renderTaskTable();
+      renderMapLayers();
+      lucide.createIcons();
+    }
+
+    function renderTaskTable() {
+      const tbody = document.getElementById('taskDispatchTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const isTa = currentLang === 'ta';
+
+      incidents.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+
+        let badge = isTa 
+          ? '<span class="px-2 py-0.5 bg-slate-100 rounded text-slate-600">காத்திருப்பு</span>'
+          : '<span class="px-2 py-0.5 bg-slate-100 rounded text-slate-600">Pending</span>';
+        if (item.status === 'dispatched') badge = isTa
+          ? '<span class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded font-semibold">வேலை நடக்கிறது</span>'
+          : '<span class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded font-semibold">In Progress</span>';
+        if (item.status === 'pending_verify') badge = isTa
+          ? '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold">எஸ்க்ரோவில் நிறுத்திவைப்பு</span>'
+          : '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold">Escrow Held</span>';
+        if (item.status === 'citizen_verified') badge = isTa
+          ? '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold">UPI செலுத்தப்பட்டது ✓</span>'
+          : '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold">UPI Paid ✓</span>';
+
+        const categoryLabel = item.category === 'drain' ? (isTa ? 'சாக்கடை அடைப்பு' : 'Stormwater Drain')
+          : item.category === 'debris' ? (isTa ? 'கட்டிடக் கழிவு' : 'C&D Debris')
+          : (isTa ? 'திடக்கழிவு' : 'Solid Waste');
+
+        tr.innerHTML = `
+          <td class="p-3 font-mono font-bold text-slate-700">${item.id}</td>
+          <td class="p-3">
+            <div class="font-bold text-slate-900">${item.location}</div>
+            <div class="text-[11px] text-slate-500">${categoryLabel}</div>
+          </td>
+          <td class="p-3 font-bold text-slate-800">${item.worker || `<span class="text-slate-400 font-normal">${isTa ? 'ஒதுக்கப்படவில்லை' : 'Unassigned'}</span>`}</td>
+          <td class="p-3 font-extrabold text-slate-900">₹${item.wage}</td>
+          <td class="p-3">${badge}</td>
+          <td class="p-3">
+            ${item.status === 'reported' ? `
+              <button onclick="dispatchWorkerForTask('${item.id}', 'Lakshmi (லட்சுமி)', 'lakshmi@oksbi')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-[10px] transition">
+                ${isTa ? 'ஒதுக்கு (₹450)' : 'Dispatch (₹450)'}
+              </button>
+            ` : item.status === 'pending_verify' ? `
+              <button onclick="switchTab('verify')" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-lg text-[10px] transition">
+                ${isTa ? 'மக்கள் உறுதி' : 'Citizen Audit'}
+              </button>
+            ` : `
+              <span class="text-slate-400 text-[11px]">${isTa ? 'முழுமை அடைந்தது' : 'Completed'}</span>
+            `}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // --- Grievance Submission ---
+    function submitCitizenGrievance() {
+      AudioEngine.playChime('success');
+      const isTa = currentLang === 'ta';
+      const transcript = document.getElementById('liveVoiceTranscript').innerText.replace(/"/g, '');
+      const street = document.getElementById('formStreet').value || 'Ward 12, Coimbatore';
+      const category = document.getElementById('formCategory').value;
+      const phone = document.getElementById('formPhone').value;
+
+      const newId = `TN-CBE-W12-08${Math.floor(Math.random() * 90 + 10)}`;
+      const newIncident = {
+        id: newId,
+        titleEn: `${street} - ${category === 'drain' ? 'Stormwater Choke' : category === 'debris' ? 'C&D Debris' : 'Solid Waste Heap'}`,
+        titleTa: `${street} - ${category === 'drain' ? 'சாக்கடை அடைப்பு' : category === 'debris' ? 'கட்டிடக் கழிவு' : 'திடக்கழிவு'}`,
+        category: category,
+        location: street,
+        coords: [11.0255 + (Math.random() - 0.5) * 0.008, 76.9950 + (Math.random() - 0.5) * 0.008],
+        status: 'reported',
+        worker: null,
+        wage: 450,
+        reporter: isTa ? 'குடிமகன்' : 'Local Resident',
+        reporterPhone: phone,
+        reportTime: isTa ? 'இப்போது' : 'Just Now',
+        beforeImg: document.getElementById('formPhotoPreview').src,
+        afterImg: null,
+        isHotspot: true, // auto-flagged by Civic Memory
+        repeatCount: 4,
+        transcriptEn: transcript || 'Stormwater drain blocked with debris and water is overflowing.',
+        transcriptTa: transcript || 'சாக்கடை அடைத்து கழிவுநீர் சாலையில் வழிகிறது.'
+      };
+
+      incidents.unshift(newIncident);
+      renderDashboard();
+
+      if (isTa) {
+        speakGuidanceText('உங்கள் புகார் வெற்றிகரமாக பதிவு செய்யப்பட்டது. சிவிக் மெமரி 100மீ தீவிர மையமாக குறித்து தொழிலாளிக்கு அனுப்புகிறது.');
+        alert(`புகார் பதிவு செய்யப்பட்டது! (டிக்கெட் #${newId})\n100மீ நினைவகம் தீவிர மையமாக குறித்துள்ளது. பணி இணைப்புக்கு செல்லவும்.`);
+      } else {
+        speakGuidanceText('Grievance registered. Flagged as 100 meter hotspot and routed to WorkConnect.');
+        alert(`Grievance Registered Successfully! (Ticket #${newId})\nCivic Memory AI has grouped this into the 100m Hotspot Cluster. Routing to nearby worker dispatch.`);
+      }
+      switchTab('workconnect');
+    }
+
+    // Demo Simulation
+    function simulateAddIncident() {
+      AudioEngine.playChime('success');
+      const isTa = currentLang === 'ta';
+      const sampleStreetsEn = [
+        'Bharathi Colony 2nd Street, Peelamedu',
+        'Masakalipalayam Main Road near Grate',
+        'Avinashi Road Service Lane Culvert'
+      ];
+      const sampleStreetsTa = [
+        'பாரதி காலனி 2வது தெரு, பீளமேடு',
+        'மசக்காளிபாளையம் மெயின் ரோடு கம்பிவலை அருகே',
+        'அவினாசி ரோடு சர்வீஸ் லேன் கல்வெர்ட்'
+      ];
+      const idx = Math.floor(Math.random() * sampleStreetsEn.length);
+      const newId = `TN-CBE-W12-08${Math.floor(Math.random() * 90 + 10)}`;
+
+      incidents.unshift({
+        id: newId,
+        titleEn: `${sampleStreetsEn[idx]} - Choked Drain`,
+        titleTa: `${sampleStreetsTa[idx]} - சாக்கடை அடைப்பு`,
+        category: 'drain',
+        location: sampleStreetsEn[idx],
+        coords: [11.0245 + Math.random() * 0.005, 76.9940 + Math.random() * 0.005],
+        status: 'reported',
+        worker: null,
+        wage: 450,
+        reporter: isTa ? 'சரவணன்' : 'Saravanan',
+        reporterPhone: '+91 98421 11223',
+        reportTime: isTa ? 'இப்போது' : 'Just Now',
+        beforeImg: 'https://images.unsplash.com/photo-1621451537084-482c73073a0f?auto=format&fit=crop&w=600&q=80',
+        afterImg: null,
+        isHotspot: true,
+        repeatCount: 4,
+        transcriptEn: 'Plastic silt choked the culvert opening. Drain overflowed onto the road.',
+        transcriptTa: 'வடிகாலில் பிளாஸ்டிக் பாட்டில்கள் அடைத்து ரோட்டில் சாக்கடை நீர் ஓடுகிறது.'
+      });
+
+      renderDashboard();
+      speakGuidanceText(isTa ? 'புதிய மாதிரி புகார் சேர்க்கப்பட்டது.' : 'Simulated incident added to Ward 12 queue.');
+    }
+
+    // --- WorkConnect Actions ---
+    function dispatchWorkerDirect(workerName, workerUpi) {
+      AudioEngine.playChime('success');
+      const isTa = currentLang === 'ta';
+      const target = incidents.find(i => i.status === 'reported');
+      if (target) {
+        target.status = 'dispatched';
+        target.worker = workerName;
+        target.workerUpi = workerUpi;
+        renderDashboard();
+        if (isTa) {
+          speakGuidanceText(`பணி ${workerName} அவர்களுக்கு ஒதுக்கப்பட்டது. ₹450 எஸ்க்ரோவில் பதிவு.`);
+          alert(`பணி வெற்றிகரமாக ஒதுக்கப்பட்டது!\nபணியாளர்: ${workerName}\nநிலை: களப்பணி தொடங்கப்பட்டது (₹450 எஸ்க்ரோவில் பதிவு)`);
+        } else {
+          speakGuidanceText(`Task dispatched to ${workerName}. ₹450 locked in municipal escrow.`);
+          alert(`Micro-Task Dispatched!\nWorker: ${workerName}\nStatus: Active (₹450 locked in Municipal Escrow)`);
+        }
+      } else {
+        alert(isTa ? 'தற்போது நிலுவையில் உள்ள புதிய புகார்கள் இல்லை.' : 'No pending unassigned grievances in the queue.');
+      }
+    }
+
+    function dispatchWorkerForTask(incidentId, workerName, workerUpi) {
+      AudioEngine.playChime('success');
+      const target = incidents.find(i => i.id === incidentId);
+      if (target) {
+        target.status = 'dispatched';
+        target.worker = workerName;
+        target.workerUpi = workerUpi;
+        renderDashboard();
+        speakGuidanceText(currentLang === 'ta' ? `பணி ${incidentId} லட்சுமிக்கு ஒதுக்கப்பட்டது.` : `Task ${incidentId} assigned to Lakshmi.`);
+      }
+    }
+
+    function dispatchWorkerForHotspot(locationName, wage) {
+      AudioEngine.playChime('success');
+      const isTa = currentLang === 'ta';
+      alert(isTa 
+        ? `தீவிர மையத்திற்கு (Hotspot) ₹${wage} மைக்ரோ பணி ஆணை உருவாக்கப்பட்டது!\nஇடம்: ${locationName}\nபணியாளர்: லட்சுமி (280மீ அருகில்)`
+        : `Hotspot Intervention Created!\nLocation: ${locationName}\nWage: ₹${wage}\nWorker matched within 280m.`
+      );
+      switchTab('workconnect');
+    }
+
+    // --- Trust Verification Loop ---
+    function approveVerificationAndPay(incidentId, workerName, amount, upiId) {
+      AudioEngine.playChime('payout');
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+
+      const isTa = currentLang === 'ta';
+      const target = incidents.find(i => i.id === incidentId);
+      if (target) {
+        target.status = 'citizen_verified';
+      }
+
+      // Show UPI Modal
+      document.getElementById('modalUpiAmount').innerText = `₹${amount}.00`;
+      document.getElementById('modalUpiWorker').innerText = workerName;
+      document.getElementById('modalUpiVpa').innerText = upiId;
+      document.getElementById('modalUpiRef').innerText = `UPI/${new Date().getFullYear()}/TN${Math.floor(Math.random() * 899999 + 100000)}`;
+
+      const modal = document.getElementById('upiModal');
+      modal.classList.remove('hidden');
+
+      if (isTa) {
+        speakGuidanceText(`மக்கள் சரிபார்த்தனர்! ₹${amount} உடனடி UPI மூலம் ${workerName} வங்கிக்கு செலுத்தப்பட்டது.`);
+      } else {
+        speakGuidanceText(`Citizen verified! ₹${amount} instant UPI payout released directly to ${workerName}.`);
+      }
+      renderDashboard();
+    }
+
+    function rejectVerification(incidentId) {
+      AudioEngine.playChime('success');
+      const isTa = currentLang === 'ta';
+      alert(isTa
+        ? `டிக்கெட் மறுதிறக்கப்பட்டது! (#TN-CBE-W12-0842)\nபுகார் தீர்க்கப்படவில்லை என குடிமகன் பதிவு செய்தார். மாநகராட்சி ஜூனியர் என்ஜினீயருக்கு (JE) எச்சரிக்கை அனுப்பப்பட்டுள்ளது.`
+        : `Ticket Reopened! (#TN-CBE-W12-0842)\nCitizen reported that blockage still exists. Premature closure rejected. Alert dispatched to Municipal Junior Engineer.`
+      );
+      const target = incidents.find(i => i.id === incidentId);
+      if (target) {
+        target.status = 'reported';
+        target.isHotspot = true;
+      }
+      renderDashboard();
+    }
+
+    function closeUpiModal() {
+      document.getElementById('upiModal').classList.add('hidden');
+    }
+
+    // --- Demolition Bazaar Calculator ---
+    function calculateDemolitionPassport() {
+      const type = document.getElementById('demolitionType').value;
+      const sqft = parseFloat(document.getElementById('demolitionSqft').value) || 500;
+      const isTa = currentLang === 'ta';
+
+      let multiplier = 4.0;
+      if (type === 'boundary') multiplier = 2.5;
+      if (type === 'commercial') multiplier = 5.5;
+
+      const bricks = Math.round(sqft * multiplier);
+      const rubbleTonnes = (sqft * 0.014).toFixed(1);
+      const steelKg = Math.round(sqft * 0.45);
+      const timberTonnes = (sqft * 0.0014).toFixed(1);
+      const carbonTonnes = (sqft * 0.0028).toFixed(1);
+
+      document.getElementById('yieldBricks').innerText = isTa 
+        ? `${bricks.toLocaleString()} கற்கள்` 
+        : `${bricks.toLocaleString()} Bricks`;
+      document.getElementById('yieldBricksVal').innerText = isTa 
+        ? `₹${(bricks * 5).toLocaleString()} மிச்சம்` 
+        : `₹${(bricks * 5).toLocaleString()} Saved`;
+      document.getElementById('yieldRubble').innerText = isTa 
+        ? `${rubbleTonnes} டன்கள்` 
+        : `${rubbleTonnes} Tonnes`;
+      document.getElementById('yieldSteel').innerText = isTa 
+        ? `${steelKg} கிலோ` 
+        : `${steelKg} kg`;
+      document.getElementById('yieldTimber').innerText = isTa 
+        ? `${timberTonnes} டன்கள்` 
+        : `${timberTonnes} Tonnes`;
+      document.getElementById('yieldCarbon').innerText = isTa 
+        ? `${carbonTonnes} டன் CO₂ சமன்` 
+        : `${carbonTonnes} Tonnes CO₂ eq`;
+    }
+
+    function createDemolitionListing() {
+      AudioEngine.playChime('success');
+      const isTa = currentLang === 'ta';
+      alert(isTa
+        ? 'கட்டிடக் கழிவு பாஸ்போர்ட் உருவாக்கப்பட்டு பஜாரில் பட்டியலிடப்பட்டது!\nஅருகிலுள்ள கொத்தனார்கள் மற்றும் சாலை பணிகளுக்கு அறிவிப்பு அனுப்பப்பட்டது.'
+        : 'Demolition Material Passport published to Bazaar!\nNotification sent to nearby masons and road patching contractors.'
+      );
+    }
+
+    function claimMaterial(name, loc) {
+      AudioEngine.playChime('success');
+      const isTa = currentLang === 'ta';
+      alert(isTa
+        ? `முன்பதிவு உறுதி செய்யப்பட்டது!\nபொருள்: ${name}\nஇடம்: ${loc}\nஉரிமையாளருடன் தொடர்பு எண் பகிரப்பட்டுள்ளது.`
+        : `Pickup Reservation Confirmed!\nMaterial: ${name}\nLocation: ${loc}\nDirect contact details shared with contractor.`
+      );
+    }
+
+    // --- On Window Load ---
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initWardMap();
+      setLanguage(currentLang);
+    });
+  </script>
+</body>
+</html>
