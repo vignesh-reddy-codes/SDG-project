@@ -11,7 +11,7 @@
 - Aswiga K.M  
 - Brijesh J  
 - Sai Anamika G  
-- Vignesh Reddy  
+- Nagi Reddy Venkata Vignesh Reddy  
 
 ---
 
